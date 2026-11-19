@@ -1,0 +1,60 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+import DefaultHero from "@astrojs/starlight/components/Hero.astro";
+
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const { id, locale, entry } = Astro.locals.starlightRoute;
+const { draft, hero, title } = entry.data;
+const isHome = id === locale && !draft;
+const actionVariants = { primary: "default", secondary: "secondary", minimal: "ghost" } as const;
+---
+
+{
+  isHome && hero ? (
+    <div class="flex flex-col items-center gap-6 pb-4 text-center min-[50rem]:items-start min-[50rem]:gap-8 min-[50rem]:py-[clamp(2.5rem,calc(1rem_+_10vmin),10rem)] min-[50rem]:text-start">
+      <div class="flex flex-col gap-4">
+        <h1
+          id="_top"
+          data-page-title
+          class="text-[length:clamp(var(--sl-text-3xl),calc(0.25rem_+_5vw),var(--sl-text-6xl))] leading-(--sl-line-height-headings) font-semibold text-(--sl-color-white)"
+          set:html={hero.title ?? title}
+        />
+        {hero.tagline && (
+          <div
+            class="max-w-[50ch] text-[length:clamp(var(--sl-text-base),calc(0.0625rem_+_2vw),var(--sl-text-xl))] text-(--sl-color-gray-3)"
+            set:html={hero.tagline}
+          />
+        )}
+      </div>
+      {hero.actions.length > 0 && (
+        <div class="flex flex-wrap justify-center gap-2 min-[50rem]:justify-start">
+          {hero.actions.map(
+            ({ attrs: { class: className, ...attrs } = {}, icon, link, text, variant = "primary" }) => (
+              <a
+                href={link}
+                data-slot="button"
+                class={cn(buttonVariants({ variant: actionVariants[variant] }), className)}
+                {...attrs}
+              >
+                {text}
+                {icon && (
+                  <span data-icon="inline-end" class="inline-flex" aria-hidden="true">
+                    {icon.type === "icon" ? (
+                      <Icon name={icon.name} />
+                    ) : (
+                      <Fragment set:html={icon.html} />
+                    )}
+                  </span>
+                )}
+              </a>
+            ),
+          )}
+        </div>
+      )}
+    </div>
+  ) : (
+    <DefaultHero />
+  )
+}

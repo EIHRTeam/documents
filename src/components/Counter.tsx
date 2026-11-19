@@ -1,11 +1,13 @@
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button";
+
 export default function Counter({ label }: { label: string }) {
   const [count, setCount] = useState(0);
 
   return (
-    <button type="button" onClick={() => setCount((current) => current + 1)}>
+    <Button type="button" variant="outline" onClick={() => setCount((current) => current + 1)}>
       {label} ({count})
-    </button>
+    </Button>
   );
 }

@@ -1,0 +1,15 @@
+---
+import DefaultHead from "@astrojs/starlight/components/Head.astro";
+import pageTransitions from "@/styles/page-transitions.css?raw";
+---
+
+<DefaultHead />
+
+{/* Make the navigation opt-in available when the browser reveals the incoming page. */}
+<style is:inline set:html={pageTransitions}></style>
+
+<script>
+  import { initSectionNavigation } from "@/lib/section-navigation";
+
+  initSectionNavigation();
+</script>

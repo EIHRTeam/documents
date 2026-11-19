@@ -1,0 +1,65 @@
+---
+import type { StarlightRouteData } from "@astrojs/starlight/route-data";
+
+import { SidebarGroup } from "@/components/navigation/SidebarGroup";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type SidebarEntry = StarlightRouteData["sidebar"][number];
+
+interface Props {
+  entries: SidebarEntry[];
+  groupKey: string;
+  nested?: boolean;
+}
+
+const { entries, groupKey, nested } = Astro.props;
+
+function containsCurrent(entry: SidebarEntry): boolean {
+  return entry.type === "link" ? entry.isCurrent : entry.entries.some(containsCurrent);
+}
+
+const badgeVariants = {
+  default: "secondary", note: "secondary", tip: "outline", success: "outline",
+  caution: "outline", danger: "destructive",
+} as const;
+---
+
+<ul class:list={["m-0 flex list-none flex-col gap-1 p-0", nested && "ms-4 border-s border-sidebar-border ps-2"]}>
+  {entries.map((entry, index) => {
+    const { label, badge } = entry;
+    const key = `${groupKey}/${index}:${label}`;
+    const badgeVariant = badge && badgeVariants[badge.variant];
+
+    if (entry.type === "group") return (
+      <li>
+        <SidebarGroup client:load {label} initialOpen={!entry.collapsed || containsCurrent(entry)} storageKey={key}>
+          {badge && <Badge slot="badge" variant={badgeVariant} className={badge.class}>{badge.text}</Badge>}
+          <Astro.self entries={entry.entries} groupKey={key} nested />
+        </SidebarGroup>
+      </li>
+    );
+
+    const { class: className, ...attrs } = entry.attrs;
+    return (
+      <li>
+        <a
+          href={entry.href}
+          aria-current={entry.isCurrent ? "page" : undefined}
+          data-slot="button"
+          class={cn(
+            buttonVariants({ variant: "ghost" }),
+            "h-auto min-h-8 w-full justify-start py-1.5 text-start whitespace-normal",
+            entry.isCurrent && "bg-sidebar-accent text-sidebar-accent-foreground",
+            className,
+          )}
+          {...attrs}
+        >
+          <span class="min-w-0 wrap-anywhere">{label}</span>
+          {badge && <Badge variant={badgeVariant} className={badge.class}>{badge.text}</Badge>}
+        </a>
+      </li>
+    );
+  })}
+</ul>

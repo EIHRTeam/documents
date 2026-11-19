@@ -1,0 +1,16 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+import { buttonVariants } from "@/components/ui/button";
+import { social } from "@/config/site.mjs";
+
+import BilibiliIcon from "./icons/Bilibili.astro";
+---
+
+<div class="flex flex-wrap items-center gap-1">
+  {social?.map(({ label, href, icon }) => (
+    <a href={href} rel="me" aria-label={label} data-slot="button" class={buttonVariants({ variant: "ghost", size: "icon" })}>
+      {icon === "bilibili" ? <BilibiliIcon /> : <Icon name={icon} />}
+    </a>
+  ))}
+</div>

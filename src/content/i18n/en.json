@@ -1,1 +1,9 @@
-{}
+{
+  "navigation.pagination": "Page navigation",
+  "pagefind.load_more": "Load more results",
+  "pagefind.many_results": "[COUNT] results for [SEARCH_TERM]",
+  "pagefind.one_result": "[COUNT] result for [SEARCH_TERM]",
+  "pagefind.searching": "Searching for [SEARCH_TERM]…",
+  "pagefind.zero_results": "No results for [SEARCH_TERM]",
+  "search.unavailable": "Search is temporarily unavailable. Try again."
+}
