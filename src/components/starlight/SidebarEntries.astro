@@ -49,9 +49,8 @@ const badgeVariants = {
           aria-current={entry.isCurrent ? "page" : undefined}
           data-slot="button"
           class={cn(
-            buttonVariants({ variant: "ghost" }),
+            buttonVariants({ variant: "sidebar" }),
             "h-auto min-h-8 w-full justify-start py-1.5 text-start whitespace-normal",
-            entry.isCurrent && "bg-sidebar-accent text-sidebar-accent-foreground",
             className,
           )}
           {...attrs}

@@ -145,15 +145,16 @@ export function SearchDialog({
           render={
             <Button
               variant="outline"
-              className="w-8 px-0 min-[50rem]:w-full min-[50rem]:max-w-80 min-[50rem]:justify-start min-[50rem]:px-2.5"
+              size="icon"
+              className="max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent! lg:w-full lg:max-w-80 lg:justify-start lg:gap-1.5 lg:px-2.5"
               aria-label={labels.search}
               aria-keyshortcuts="Control+K Meta+K"
             />
           }
         >
           <SearchIcon data-icon="inline-start" aria-hidden="true" />
-          <span className="hidden min-[50rem]:inline">{labels.search}</span>
-          <KbdGroup className="ms-auto hidden min-[50rem]:inline-flex" aria-hidden="true">
+          <span className="hidden lg:inline">{labels.search}</span>
+          <KbdGroup className="ms-auto hidden lg:inline-flex" aria-hidden="true">
             <Kbd>{isMac ? "⌘" : labels.ctrl}</Kbd>
             <Kbd>K</Kbd>
           </KbdGroup>
@@ -176,7 +177,7 @@ export function SearchDialog({
         <p className="p-4 pe-11 whitespace-pre-line text-muted-foreground">{devWarning}</p>
       ) : (
         <Command shouldFilter={false} vimBindings={false} label={labels.search}>
-          <div className="pe-9">
+          <div className="shrink-0 pe-9 pb-1">
             <CommandInput
               ref={input}
               placeholder={labels.search}

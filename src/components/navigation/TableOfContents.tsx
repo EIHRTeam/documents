@@ -134,7 +134,7 @@ export function TableOfContents({ items, label, hasSidebar }: TocProps) {
             {label}
             <ChevronDownIcon
               data-icon="inline-end"
-              className="transition-transform group-aria-expanded:rotate-180"
+              className="group-aria-expanded:rotate-180 motion-safe:transition-transform"
               aria-hidden="true"
             />
           </CollapsibleTrigger>
@@ -142,8 +142,14 @@ export function TableOfContents({ items, label, hasSidebar }: TocProps) {
             {current?.text}
           </span>
         </div>
-        <CollapsibleContent className="max-h-[70dvh] overflow-y-auto overscroll-contain border-t border-border px-(--sl-content-pad-x) py-1">
-          <nav aria-label={label}>
+        <CollapsibleContent
+          inert={!open}
+          className="overflow-hidden motion-safe:h-(--collapsible-panel-height) motion-safe:transition-[height] motion-safe:duration-180 motion-safe:ease-in-out motion-safe:data-ending-style:h-0 motion-safe:data-starting-style:h-0"
+        >
+          <nav
+            aria-label={label}
+            className="max-h-[70dvh] overflow-y-auto overscroll-contain border-t border-border px-(--sl-content-pad-x) py-1"
+          >
             <TocLinks
               items={items}
               active={active}

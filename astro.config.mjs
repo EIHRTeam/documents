@@ -43,6 +43,11 @@ export default defineConfig({
           translations: { "zh-CN": "参考", "zh-TW": "參考" },
           items: [{ autogenerate: { directory: "reference" } }],
         },
+		{
+          label: "External Literature",
+          translations: { "zh-CN": "外部文献", "zh-TW": "外部文獻" },
+          items: [{ autogenerate: { directory: "literature" } }],
+        },
       ],
     }),
   ],

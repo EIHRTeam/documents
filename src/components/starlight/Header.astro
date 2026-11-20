@@ -33,7 +33,7 @@ const languageOptions = Object.entries(locales).map(([code, { label, lang }]) =>
   >
     <span class="truncate">{siteTitle}</span>
   </a>
-  <div class="ms-auto flex min-w-0 items-center gap-1 min-[50rem]:ms-0 min-[50rem]:flex-1 print:hidden">
+  <div class="ms-auto flex min-w-0 shrink-0 items-center gap-1 lg:ms-0 lg:flex-1 print:hidden">
     <SearchDialog
       client:load
       labels={{

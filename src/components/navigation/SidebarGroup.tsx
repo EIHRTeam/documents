@@ -44,8 +44,8 @@ export function SidebarGroup({
       <CollapsibleTrigger
         render={
           <Button
-            variant="ghost"
-            className="group w-full justify-start whitespace-normal text-start"
+            variant="sidebar"
+            className="group w-full justify-start text-start whitespace-normal"
           />
         }
       >
