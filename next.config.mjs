@@ -9,9 +9,9 @@ const config = {
   // The server can rewrite missing document URLs to the rendered 404.
   ...(target !== "spa" && { pageExtensions: ["ssr.ts", "tsx", "ts", "jsx", "js", "mdx", "md"] }),
   env: { DOCS_BUILD_TARGET: target ?? "dev" },
+  reactCompiler: true,
   trailingSlash: true,
   agentRules: false,
-  images: { unoptimized: true },
   experimental: { globalNotFound: true },
 };
 

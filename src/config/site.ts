@@ -18,6 +18,6 @@ export function docsHref(locale: Locale, slugs: readonly string[] = []) {
 
 export const social = [
   { icon: "github", label: "GitHub", href: "https://github.com/EIHRTeam" },
-  { icon: "youtube", label: "YouTube", href: "https://youtube.com/@EIHRTeam" },
+  { icon: "skland", label: "森空岛", href: "https://www.skland.com/profile?id=5845145379946" },
   { icon: "bilibili", label: "Bilibili", href: "https://space.bilibili.com/3546749463431245" },
 ] as const;

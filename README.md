@@ -12,6 +12,8 @@ pnpm typecheck
 
 Open <http://localhost:3000/>. The site root opens the English homepage. Development and production use the same MDX source, React layout, and search index.
 
+Run `pnpm lint` to check the code with Oxlint. Use `pnpm format` to apply Oxfmt or `pnpm format:check` to check formatting. These commands use the project configuration, which excludes the authored docs in `src/content/docs/` from formatting.
+
 ## Static deployment
 
 ```sh
@@ -42,11 +44,11 @@ Deploy the complete `.next-ssr/standalone/` directory on a compatible Node.js ho
 
 ## Documentation structure
 
-| Language | Content directory | URL prefix | HTML language tag |
-| --- | --- | --- | --- |
-| English | `src/content/docs/en/` | `/en/` | `en` |
-| Simplified Chinese | `src/content/docs/zh-cn/` | `/zh-cn/` | `zh-CN` |
-| Traditional Chinese | `src/content/docs/zh-hant/` | `/zh-hant/` | `zh-TW` |
+| Language            | Content directory           | URL prefix  | HTML language tag |
+| ------------------- | --------------------------- | ----------- | ----------------- |
+| English             | `src/content/docs/en/`      | `/en/`      | `en`              |
+| Simplified Chinese  | `src/content/docs/zh-cn/`   | `/zh-cn/`   | `zh-CN`           |
+| Traditional Chinese | `src/content/docs/zh-hant/` | `/zh-hant/` | `zh-TW`           |
 
 Give corresponding pages the same relative path in each language directory, such as `guides/example.mdx`. Fumadocs loads missing translations from the English directory, and the page displays a notice in the requested language. The sidebar follows the `guides/`, `reference/`, and `literature/` directories. Edit localized interface labels in `src/config/messages.ts` and result messages in `src/content/i18n/`.
 
