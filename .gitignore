@@ -1,7 +1,11 @@
 # build output
 dist/
-# generated types
-.astro/
+# Next.js and Fumadocs generated files
+.next/
+.next-ssr/
+.source/
+next-env.d.ts
+*.tsbuildinfo
 
 # dependencies
 node_modules/

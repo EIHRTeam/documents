@@ -28,6 +28,12 @@ function focusSection(section: HTMLElement) {
   section.focus({ preventScroll: true });
 }
 
+export function focusCurrentSection() {
+  if (!location.hash) return;
+  const section = findSection(location.hash);
+  if (section) focusSection(section);
+}
+
 export function scrollToSection(href: string): boolean {
   const url = new URL(href, location.href);
   if (
@@ -40,7 +46,7 @@ export function scrollToSection(href: string): boolean {
 
   const section = findSection(url.hash);
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (!section || motion.matches) return false;
+  if (!section) return false;
 
   cancelActiveScroll?.();
 
@@ -61,6 +67,12 @@ export function scrollToSection(href: string): boolean {
     const oldURL = location.href;
     history.pushState(history.state, "", url.hash);
     window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: location.href }));
+  }
+
+  if (motion.matches) {
+    window.scrollTo({ top: target, behavior: "instant" });
+    focusSection(section);
+    return true;
   }
 
   if (Math.abs(distance) < 1) {
@@ -111,7 +123,7 @@ export function scrollToSection(href: string): boolean {
 }
 
 export function initSectionNavigation() {
-  document.addEventListener("click", (event) => {
+  function handleClick(event: MouseEvent) {
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -132,5 +144,11 @@ export function initSectionNavigation() {
       return;
 
     if (scrollToSection(link.href)) event.preventDefault();
-  });
+  }
+
+  document.addEventListener("click", handleClick);
+  return () => {
+    document.removeEventListener("click", handleClick);
+    cancelActiveScroll?.();
+  };
 }

@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Children, cloneElement, isValidElement, type ReactNode } from "react";
+
+import { TableOfContents } from "@/components/navigation/TableOfContents";
+import { DocBody } from "@/components/site/DocBody";
+import { DocsPagination, DocsSidebar } from "@/components/site/DocsSidebar";
+import { SiteFrame } from "@/components/site/SiteFrame";
+import { labels } from "@/config/messages";
+import { isLocale, locales } from "@/config/site";
+import { getDocsNavigation } from "@/lib/docs-navigation";
+import { getRequestRenderProbe } from "@/lib/request-render";
+import { contentLocale, source } from "@/lib/source";
+
+type DocProps = { params: Promise<{ locale: string; slug: string[] }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  return source
+    .getPages(params.locale)
+    .filter((page) => page.slugs.length > 0)
+    .map((page) => ({ slug: page.slugs }));
+}
+
+async function getDoc(params: DocProps["params"]) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) return;
+
+  const page = source.getPage(slug, locale);
+  if (!page) return;
+  return { locale, page };
+}
+
+export async function generateMetadata({ params }: DocProps): Promise<Metadata> {
+  const doc = await getDoc(params);
+  if (!doc) return { title: "404 | SKLAND XML Docs", robots: { index: false } };
+  const { locale, page } = doc;
+  return {
+    title: `${page.data.title} | ${locales[locale].title}`,
+    description: page.data.description,
+  };
+}
+
+// The TOC already renders each label inside an anchor. Keep inline formatting and unwrap links.
+function tocLabel(label: ReactNode): ReactNode {
+  return Children.map(label, (child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child) || !child.props.children) return child;
+    const content = tocLabel(child.props.children);
+    return child.type === "a" ? content : cloneElement(child, undefined, content);
+  });
+}
+
+export default async function DocPage({ params }: DocProps) {
+  const doc = await getDoc(params);
+  if (!doc) notFound();
+  const { locale, page } = doc;
+  const renderProbe = await getRequestRenderProbe();
+  const navigation = getDocsNavigation(locale, page.slugs);
+  const strings = labels[locale];
+  const language = contentLocale(page.path);
+  const toc = page.data.toc.map((item) => ({ ...item, title: tocLabel(item.title) }));
+
+  return (
+    <SiteFrame locale={locale} slugs={page.slugs} hasSidebar>
+      <div className="site-docs">
+        <DocsSidebar locale={locale} {...navigation} />
+        <TableOfContents items={toc} label={strings.toc} overview={strings.overview} />
+        <main className="site-doc-main" data-docs-render={renderProbe}>
+          <div className="site-doc-title">
+            <h1 id="_top" lang={locales[language].lang} tabIndex={-1}>
+              {page.data.title}
+            </h1>
+          </div>
+          <div className="site-doc-inner">
+            {language !== locale && (
+              <p className="site-fallback" role="note">
+                {strings.fallback}
+              </p>
+            )}
+            <DocBody page={page} locale={locale} />
+            <footer className="site-doc-footer">
+              <DocsPagination locale={locale} {...navigation} />
+            </footer>
+          </div>
+        </main>
+      </div>
+    </SiteFrame>
+  );
+}

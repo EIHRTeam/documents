@@ -1,166 +1,151 @@
-import type { StarlightRouteData } from "@astrojs/starlight/route-data";
-import { ChevronDownIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+"use client";
+
+import { TOCProvider, TOCScrollArea } from "@fumadocs/base-ui/components/toc";
+import { TOCItem, TOCItems } from "@fumadocs/base-ui/components/toc/default";
+import type { TOCItemType } from "fumadocs-core/toc";
+import { ChevronDownIcon, TextIcon } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 
-type TocItem = NonNullable<StarlightRouteData["toc"]>["items"][number];
-
 interface TocProps {
-  items: TocItem[];
+  items: TOCItemType[];
   label: string;
-  hasSidebar: boolean;
+  overview: string;
 }
 
-function flatten(items: TocItem[]): TocItem[] {
-  return items.flatMap((item) => [item, ...flatten(item.children)]);
+const motionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotion(listener: () => void) {
+  const query = window.matchMedia(motionQuery);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
 }
 
-function TocLinks({
-  items,
-  active,
-  onNavigate,
-}: {
-  items: TocItem[];
-  active: string | undefined;
-  onNavigate: (slug: string) => void;
-}) {
-  return (
-    <ul className="m-0 flex list-none flex-col p-0">
-      {items.map(({ slug, text, children }) => (
-        <li key={slug}>
-          <a
-            href={`#${encodeURIComponent(slug)}`}
-            aria-current={active === slug ? "location" : undefined}
-            data-slot="button"
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "h-auto min-h-7 w-full justify-start py-1 text-start whitespace-normal wrap-anywhere",
-              active === slug ? "bg-accent text-accent-foreground" : "text-muted-foreground",
-            )}
-            onClick={() => onNavigate(slug)}
-          >
-            {text}
-          </a>
-          {children.length > 0 && (
-            <div className="ms-2 border-s border-border ps-1">
-              <TocLinks items={children} active={active} onNavigate={onNavigate} />
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+function prefersReducedMotion() {
+  return window.matchMedia(motionQuery).matches;
 }
 
-export function TableOfContents({ items, label, hasSidebar }: TocProps) {
-  const [active, setActive] = useState(items[0]?.slug);
+function MobileToc({ items, label, overview }: TocProps) {
   const [open, setOpen] = useState(false);
-  const mobileBar = useRef<HTMLDivElement>(null);
-  const flatItems = flatten(items);
-  const current = flatItems.find((item) => item.slug === active);
+  const [active, setActive] = useState("#_top");
 
   useEffect(() => {
-    const headings = flatten(items).flatMap(({ slug }) => {
-      const element = document.getElementById(slug);
-      return element ? [{ slug, element }] : [];
-    });
-    const header = document.querySelector("body header");
     let frame = 0;
-
-    const getHashHeading = () =>
-      headings.find(({ slug }) => location.hash === `#${encodeURIComponent(slug)}`);
-    function trackScroll() {
-      if (frame) return;
+    function update() {
+      cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        frame = 0;
-        const root = document.documentElement;
+        if (window.innerWidth >= 1280) return;
         const offset =
-          (header?.getBoundingClientRect().bottom ?? 0) +
-          (mobileBar.current?.offsetHeight ?? 0) +
+          (document.querySelector(".site-mobile-toc-bar")?.getBoundingClientRect().bottom ?? 0) +
           32;
-        const first = headings[0];
-        const nearest =
-          root.scrollHeight <= root.clientHeight
-            ? (getHashHeading() ?? first)
-            : (headings.findLast(({ element }) => element.getBoundingClientRect().top <= offset) ??
-              first);
-        setActive(nearest?.slug);
+        const match = items.findLast(({ url }) => {
+          const heading = document.getElementById(url.slice(1));
+          return heading && heading.getBoundingClientRect().top <= offset;
+        });
+        let fragment = location.hash;
+        try {
+          fragment = decodeURIComponent(fragment);
+        } catch {
+          // A malformed fragment cannot match a generated heading.
+        }
+        setActive(match?.url ?? (items.some(({ url }) => url === fragment) ? fragment : "#_top"));
       });
     }
 
-    function trackHash() {
-      const heading = getHashHeading();
-      if (heading) setActive(heading.slug);
-      else trackScroll();
-    }
-
-    trackHash();
-    window.addEventListener("hashchange", trackHash);
-    window.addEventListener("scroll", trackScroll, { passive: true });
-    window.addEventListener("resize", trackScroll);
+    const events = ["scroll", "resize", "hashchange"] as const;
+    for (const event of events) window.addEventListener(event, update, { passive: true });
+    update();
     return () => {
-      window.removeEventListener("hashchange", trackHash);
-      window.removeEventListener("scroll", trackScroll);
-      window.removeEventListener("resize", trackScroll);
+      for (const event of events) window.removeEventListener(event, update);
       cancelAnimationFrame(frame);
     };
   }, [items]);
+  const links = [{ url: "#_top", depth: 2, title: overview }, ...items];
 
   return (
-    <>
-      <nav
-        aria-label={label}
-        className="hidden w-(--sl-sidebar-width) max-w-[25vw] px-(--sl-sidebar-pad-x) py-3 min-[72rem]:block"
+    <Collapsible open={open} onOpenChange={setOpen} className="site-mobile-toc">
+      <div className="site-mobile-toc-bar">
+        <CollapsibleTrigger render={<Button variant="outline" size="sm" className="group" />}>
+          {label}
+          <ChevronDownIcon
+            data-icon="inline-end"
+            className="group-aria-expanded:rotate-180 motion-safe:transition-transform"
+            aria-hidden="true"
+          />
+        </CollapsibleTrigger>
+        <span className="min-w-0 truncate text-xs text-muted-foreground" aria-hidden="true">
+          {links.find(({ url }) => url === active)?.title ?? overview}
+        </span>
+      </div>
+      <CollapsibleContent
+        inert={!open}
+        className="overflow-hidden motion-safe:h-(--collapsible-panel-height) motion-safe:transition-[height] motion-safe:duration-180 motion-safe:ease-in-out motion-safe:data-ending-style:h-0 motion-safe:data-starting-style:h-0"
       >
-        <h2 className="mb-1 px-2 text-sm font-medium">{label}</h2>
-        <TocLinks items={items} active={active} onNavigate={setActive} />
-      </nav>
-      <Collapsible
-        open={open}
-        onOpenChange={setOpen}
-        className={cn(
-          "fixed inset-x-0 top-(--sl-nav-height) z-(--sl-z-index-toc) border-b border-border bg-background min-[72rem]:hidden",
-          hasSidebar && "min-[50rem]:start-(--sl-sidebar-width)",
-        )}
-      >
-        <div
-          ref={mobileBar}
-          className="flex h-(--sl-mobile-toc-height) items-center gap-2 px-(--sl-content-pad-x)"
+        <nav
+          aria-label={label}
+          className="max-h-[70dvh] overflow-y-auto overscroll-contain border-t border-border px-4 py-1"
         >
-          <CollapsibleTrigger render={<Button variant="outline" size="sm" className="group" />}>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {links.map(({ url, title, depth }) => {
+              const current = url === active;
+              return (
+                <li
+                  key={url}
+                  className={depth > 2 ? "ms-2 border-s border-border ps-1" : undefined}
+                >
+                  <a
+                    href={url}
+                    aria-current={current ? "location" : undefined}
+                    data-slot="button"
+                    className={cn(
+                      buttonVariants({ variant: "ghost", size: "sm" }),
+                      "h-auto min-h-7 w-full justify-start wrap-anywhere py-1 text-start whitespace-normal",
+                      current ? "bg-accent text-accent-foreground" : "text-muted-foreground",
+                    )}
+                    onClick={() => {
+                      setActive(url);
+                      setOpen(false);
+                    }}
+                  >
+                    {title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
+export function TableOfContents({ items, label, overview }: TocProps) {
+  const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, () => false);
+  return (
+    <TOCProvider toc={items}>
+      <MobileToc
+        items={items.filter((item) => item.depth === 2 || item.depth === 3)}
+        label={label}
+        overview={overview}
+      />
+      {items.length > 0 && (
+        <nav aria-label={label} className="site-desktop-toc">
+          <h2 className="inline-flex items-center gap-1.5 text-sm text-fd-muted-foreground">
+            <TextIcon className="size-4" aria-hidden="true" />
             {label}
-            <ChevronDownIcon
-              data-icon="inline-end"
-              className="group-aria-expanded:rotate-180 motion-safe:transition-transform"
-              aria-hidden="true"
-            />
-          </CollapsibleTrigger>
-          <span className="min-w-0 truncate text-xs text-muted-foreground" aria-hidden="true">
-            {current?.text}
-          </span>
-        </div>
-        <CollapsibleContent
-          inert={!open}
-          className="overflow-hidden motion-safe:h-(--collapsible-panel-height) motion-safe:transition-[height] motion-safe:duration-180 motion-safe:ease-in-out motion-safe:data-ending-style:h-0 motion-safe:data-starting-style:h-0"
-        >
-          <nav
-            aria-label={label}
-            className="max-h-[70dvh] overflow-y-auto overscroll-contain border-t border-border px-(--sl-content-pad-x) py-1"
-          >
-            <TocLinks
-              items={items}
-              active={active}
-              onNavigate={(slug) => {
-                setActive(slug);
-                setOpen(false);
-              }}
-            />
-          </nav>
-        </CollapsibleContent>
-      </Collapsible>
-    </>
+          </h2>
+          <TOCScrollArea className="ms-px">
+            <TOCItems>
+              {items.map((item) => (
+                <TOCItem key={item.url} item={item} autoScroll={!reducedMotion} />
+              ))}
+            </TOCItems>
+          </TOCScrollArea>
+        </nav>
+      )}
+    </TOCProvider>
   );
 }

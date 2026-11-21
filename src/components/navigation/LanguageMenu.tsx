@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { CheckIcon, ChevronDownIcon, LanguagesIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -39,7 +42,7 @@ export function LanguageMenu({ label, options }: { label: string; options: Langu
               key={option.lang}
               label={option.label}
               render={
-                <a
+                <Link
                   href={option.href}
                   hrefLang={option.lang}
                   lang={option.lang}

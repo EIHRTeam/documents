@@ -20,3 +20,26 @@
     animation: none;
   }
 }
+
+.nova-shell {
+  min-height: 100dvh;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(nova-page),
+::view-transition-old(nova-page),
+::view-transition-new(nova-page) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(nova-page),
+  ::view-transition-old(nova-page),
+  ::view-transition-new(nova-page) {
+    animation: none;
+  }
+}
