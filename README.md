@@ -1,6 +1,7 @@
 # SKLAND XML Docs
 
-Documentation for the [SKLAND Wiki XML format](https://github.com/EIHRTeam/xml), built with Next.js App Router, React, Fumadocs Core, and Fumadocs MDX.
+Documentation site for the [SKLAND Wiki XML format](https://github.com/EIHRTeam/xml).<br>
+Built on Next.js, React, TypeScript, and Fumadocs.
 
 ## Development
 
@@ -10,7 +11,7 @@ pnpm dev
 pnpm typecheck
 ```
 
-Open <http://localhost:3000/>. The site root opens the English homepage. Development and production use the same MDX source, React layout, and search index.
+Open <http://localhost:3000/>. The site root opens the homepage matching the visitor's browser language preferences and defaults to Simplified Chinese if none match. Development and production use the same MDX source, React layout, and search index.
 
 Run `pnpm lint` to check the code with Oxlint. Use `pnpm format` to apply Oxfmt or `pnpm format:check` to check formatting. These commands use the project configuration, which excludes the authored docs in `src/content/docs/` from formatting.
 
@@ -50,7 +51,7 @@ Deploy the complete `.next-ssr/standalone/` directory on a compatible Node.js ho
 | Simplified Chinese  | `src/content/docs/zh-cn/`   | `/zh-cn/`   | `zh-CN`           |
 | Traditional Chinese | `src/content/docs/zh-hant/` | `/zh-hant/` | `zh-TW`           |
 
-Give corresponding pages the same relative path in each language directory, such as `guides/example.mdx`. Fumadocs loads missing translations from the English directory, and the page displays a notice in the requested language. The sidebar follows the `guides/`, `reference/`, and `literature/` directories. Edit localized interface labels in `src/config/messages.ts` and result messages in `src/content/i18n/`.
+Give corresponding pages the same relative path in each language directory, such as `guides/example.mdx`. When a translation is missing, the site displays a translation notice and uses the Simplified Chinese version if available. English-only pages also serve as fallbacks. The sidebar follows the `guides/`, `reference/`, and `literature/` directories. Edit localized interface labels in `src/config/messages.ts` and result messages in `src/content/i18n/`.
 
 Use `.mdx` to import React components into content. Interactive components such as `Counter` declare `"use client"` in their own module.
 

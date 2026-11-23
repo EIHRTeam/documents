@@ -9,7 +9,7 @@ description: 本文档站点的语言路径和翻译回退规则。
 | 简体中文 | `/zh-cn/`   |
 | 繁体中文 | `/zh-hant/` |
 
-如果某个页面尚无中文译文，该页面会显示英文内容及翻译提示。
+如果页面缺少所选语言的译文，站点会优先显示简体中文版。只有英文版的页面也可作为回退内容。页面会提示缺少译文。
 
 ## 样式测试
 
@@ -75,7 +75,7 @@ description: 本文档站点的语言路径和翻译回退规则。
 
 这是一个带标题的 [Astro 官方网站](https://astro.build/ "Astro Web Framework")。
 
-![示例图片](https://placehold.co/600x200/png)
+![示例图片](/assets/example-placeholder.png)
 
 ### 6. 代码块
 
@@ -156,7 +156,7 @@ const greet = (user: User): string => {
 | 标题渲染 | ✅ | High | H1–H6 |
 | 代码高亮 | ✅ | High | Rust / TypeScript |
 | 数学公式 | ⚠️ | Medium | 需要 KaTeX |
-| Mermaid | ❌ | Low | 待实现 |
+| Mermaid | ✅ | Low | 流程图 |
 
 ### 8. 数学公式
 
@@ -204,3 +204,13 @@ Markdown 支持脚注扩展语法[^1]，但具体支持情况取决于渲染器�
 第三部分内容。
 
 ---
+
+## 13. Mermaid 流程图
+
+```mermaid
+flowchart TD
+    accTitle: 文档语言回退流程
+    A["打开文档"] --> B{"有目标语言的译文吗？"}
+    B -->|有| C["显示译文"]
+    B -->|没有| D["优先显示简体中文版，并提示缺译"]
+```

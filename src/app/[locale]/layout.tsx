@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "katex/dist/katex.css";
 
 import { RouteTransition } from "@/components/site/RouteTransition";
 import { defaultLocale, isLocale, localeCodes, locales } from "@/config/site";

@@ -15,11 +15,28 @@ import { SocialLinks } from "./SiteFrame";
 
 type Navigation = ReturnType<typeof getDocsNavigation>;
 
+function SidebarLink({ href, label, current }: { href: string; label: string; current: string }) {
+  return (
+    <Link
+      href={href}
+      aria-current={href === current ? "page" : undefined}
+      data-slot="button"
+      className={cn(
+        buttonVariants({ variant: "sidebar" }),
+        "h-auto min-h-8 w-full justify-start py-1.5 text-start whitespace-normal",
+      )}
+    >
+      <span className="min-w-0 wrap-anywhere">{label}</span>
+    </Link>
+  );
+}
+
 export function DocsSidebar({
   locale,
   current,
   groups,
-}: Pick<Navigation, "current" | "groups"> & { locale: Locale }) {
+  about,
+}: Pick<Navigation, "current" | "groups" | "about"> & { locale: Locale }) {
   return (
     <MobileSidebar label={labels[locale].nav}>
       <ul className="m-0 flex list-none flex-col gap-1 p-0">
@@ -31,23 +48,18 @@ export function DocsSidebar({
                 <ul className="m-0 ms-4 flex list-none flex-col gap-1 border-s border-sidebar-border ps-2">
                   {links.map(({ href, label }) => (
                     <li key={href}>
-                      <Link
-                        href={href}
-                        aria-current={href === current ? "page" : undefined}
-                        data-slot="button"
-                        className={cn(
-                          buttonVariants({ variant: "sidebar" }),
-                          "h-auto min-h-8 w-full justify-start py-1.5 text-start whitespace-normal",
-                        )}
-                      >
-                        <span className="min-w-0 wrap-anywhere">{label}</span>
-                      </Link>
+                      <SidebarLink href={href} label={label} current={current} />
                     </li>
                   ))}
                 </ul>
               </SidebarGroup>
             </li>
           ))}
+        {about && (
+          <li>
+            <SidebarLink {...about} current={current} />
+          </li>
+        )}
       </ul>
       <div className="mt-auto flex flex-col gap-2 pb-2 min-[50rem]:hidden">
         <Separator />

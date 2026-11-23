@@ -1,0 +1,21 @@
+---
+title: Brief
+description: A brief to the SKLAND Wiki XML format.
+---
+
+The SKLAND Wiki XML format is a efficient, human readable and writable Wiki document format, based on XML.
+
+Compare to the original SKLAND Wiki JSON data format, migrate to SKLAND Wiki XML will save up to 90% space.
+
+Test on real entry documents:
+
+**Item ID 7 (Laevatain)**
+
+| Metric | JSON | XML | Saved | Saved % | Remaining |
+|---|---:|---:|---:|---:|---:|
+| Raw size | 1,143,178 B | 280,040 B | 863,138 B (842.9 KiB) | **75.5%** | 24.5% |
+| gzip -6 (CDN default) | 110,428 B | 49,788 B | 60,640 B (59.2 KiB) | **54.9%** | 45.1% |
+| gzip -9 | 106,105 B | 48,876 B | 57,229 B (55.9 KiB) | **53.9%** | 46.1% |
+| zstd -3 (CDN default) | 93,888 B | 50,433 B | 43,455 B (42.4 KiB) | **46.3%** | 53.7% |
+| zstd -19 | 78,724 B | 42,983 B | 35,741 B (34.9 KiB) | **45.4%** | 54.6% |
+| Lines | 35,330 | 4,426 | 30,904 | **87.5%** | 12.5% |

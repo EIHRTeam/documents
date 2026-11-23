@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
+import sklandIcon from "@/assets/skland.svg";
 import { LanguageMenu } from "@/components/navigation/LanguageMenu";
 import { SearchDialog } from "@/components/search/SearchDialog";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,7 +10,6 @@ import { labels, searchLabels } from "@/config/messages";
 import { docsHref, localeCodes, locales, social, type Locale } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-import sklandIcon from "../../../skland.svg";
 import { MobileMenuToggle } from "./MobileSidebar";
 
 const socialIcons = {

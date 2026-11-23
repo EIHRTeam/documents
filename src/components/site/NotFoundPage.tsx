@@ -1,3 +1,4 @@
+import { labels } from "@/config/messages";
 import { defaultLocale } from "@/config/site";
 
 import { SiteFrame } from "./SiteFrame";
@@ -12,7 +13,7 @@ export function NotFoundPage() {
               <h1 id="_top" tabIndex={-1}>
                 404
               </h1>
-              <p>Page not found. Check the URL or try using the search bar.</p>
+              <p>{labels[defaultLocale].notFound}</p>
             </div>
           </div>
         </div>

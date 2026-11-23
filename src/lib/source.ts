@@ -9,6 +9,7 @@ import { defaultLocale, docsHref, isLocale, localeCodes, type Locale } from "@/c
 const docs = defineDocs({
   dir: "src/content/docs",
   docs: {
+    postprocess: { includeProcessedMarkdown: { headingIds: false } },
     schema: pageSchema.extend({
       hero: z
         .object({
@@ -28,6 +29,16 @@ const docs = defineDocs({
   },
 });
 
+const docsSource = docs.toFumadocsSource();
+const sourcePaths = new Set(docsSource.files.map(({ path }) => path.replace(/\.mdx?$/, "")));
+// Keep English-only documents in the fallback catalog with their original content metadata.
+const englishFallbacks = docsSource.files.flatMap((file) => {
+  if (!file.path.startsWith("en/")) return [];
+  const path = file.path.slice("en/".length);
+  if (sourcePaths.has(`${defaultLocale}/${path}`.replace(/\.mdx?$/, ""))) return [];
+  return [{ ...file, path, locale: defaultLocale }];
+});
+
 export const source = loader({
   baseUrl: "/",
   i18n: defineI18n({
@@ -36,7 +47,7 @@ export const source = loader({
     parser: "dir",
     hideLocale: "never",
   }),
-  source: docs.toFumadocsSource(),
+  source: { ...docsSource, files: [...englishFallbacks, ...docsSource.files] },
 });
 
 export function contentLocale(path: string): Locale {
@@ -47,7 +58,11 @@ export function contentLocale(path: string): Locale {
 export function canonicalDocsPath(path: string) {
   if (!path.startsWith("/")) return;
   try {
-    const [locale, ...slugs] = path.split("/").filter(Boolean).map(decodeURIComponent);
+    const [locale, ...segments] = path.split("/").filter(Boolean).map(decodeURIComponent);
+    const slugs =
+      segments.length === 2 && segments[0] === "about" && segments[1] === "about"
+        ? ["about"]
+        : segments;
     if (isLocale(locale) && source.getPage(slugs, locale)) return docsHref(locale, slugs);
   } catch {
     // An invalid escape cannot match a document path.

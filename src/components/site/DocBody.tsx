@@ -8,12 +8,13 @@ import { docsHref, locales, type Locale } from "@/config/site";
 import { canonicalDocsPath, contentLocale, source } from "@/lib/source";
 
 import { CodeBlock } from "./CodeBlock";
+import { Mermaid } from "./Mermaid";
 
 type Doc = NonNullable<ReturnType<typeof source.getPage>>;
 
 export function DocBody({ page, locale }: { page: Doc; locale: Locale }) {
   const strings = labels[locale];
-  const language = contentLocale(page.path);
+  const language = contentLocale(page.data.info.path);
   const Body = page.data.body;
   const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
     function Heading({ id, children, ...props }: ComponentPropsWithoutRef<typeof Tag>) {
@@ -34,6 +35,7 @@ export function DocBody({ page, locale }: { page: Doc; locale: Locale }) {
     };
 
   const components: MDXComponents = {
+    Mermaid,
     a({ href, id, ...props }) {
       if (!href || href.startsWith("#")) return <a href={href} id={id} {...props} />;
       const resolved = source.resolveHref(href, page);

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en" data-theme="dark">
+    <html lang={locales[defaultLocale].lang} data-theme="dark">
       <body>
         <RouteTransition>
           <NotFoundPage />

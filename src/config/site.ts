@@ -5,7 +5,7 @@ export const locales = {
 } as const;
 
 export type Locale = keyof typeof locales;
-export const defaultLocale: Locale = "en";
+export const defaultLocale: Locale = "zh-cn";
 export const localeCodes = Object.keys(locales) as Locale[];
 
 export function isLocale(locale: string): locale is Locale {
@@ -14,6 +14,10 @@ export function isLocale(locale: string): locale is Locale {
 
 export function docsHref(locale: Locale, slugs: readonly string[] = []) {
   return `/${[locale, ...slugs.map(encodeURIComponent)].join("/")}/`;
+}
+
+export function docsMarkdownHref(locale: Locale, slugs: readonly string[]) {
+  return `/markdown${docsHref(locale, slugs)}index.txt`;
 }
 
 export const social = [

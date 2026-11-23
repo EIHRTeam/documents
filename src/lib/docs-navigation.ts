@@ -15,12 +15,17 @@ export function getDocsNavigation(locale: Locale, slugs: string[]) {
         label: page.data.title,
       })),
   }));
+  const about = source.getPage(["about"], locale)
+    ? { href: docsHref(locale, ["about"]), label: labels[locale].about }
+    : undefined;
   const links = groups.flatMap((group) => group.links);
+  if (about) links.push(about);
   const index = links.findIndex(({ href }) => href === current);
 
   return {
     current,
     groups,
+    about,
     previous: index > 0 ? links[index - 1] : undefined,
     next: index >= 0 ? links[index + 1] : undefined,
   };

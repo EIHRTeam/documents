@@ -4,10 +4,11 @@ import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 
 import { TableOfContents } from "@/components/navigation/TableOfContents";
 import { DocBody } from "@/components/site/DocBody";
+import { DocPageActions } from "@/components/site/DocPageActions";
 import { DocsPagination, DocsSidebar } from "@/components/site/DocsSidebar";
 import { SiteFrame } from "@/components/site/SiteFrame";
 import { labels } from "@/config/messages";
-import { isLocale, locales } from "@/config/site";
+import { defaultLocale, docsMarkdownHref, isLocale, locales } from "@/config/site";
 import { getDocsNavigation } from "@/lib/docs-navigation";
 import { getRequestRenderProbe } from "@/lib/request-render";
 import { contentLocale, source } from "@/lib/source";
@@ -34,7 +35,7 @@ async function getDoc(params: DocProps["params"]) {
 
 export async function generateMetadata({ params }: DocProps): Promise<Metadata> {
   const doc = await getDoc(params);
-  if (!doc) return { title: "404 | SKLAND XML Docs", robots: { index: false } };
+  if (!doc) return { title: `404 | ${locales[defaultLocale].title}`, robots: { index: false } };
   const { locale, page } = doc;
   return {
     title: `${page.data.title} | ${locales[locale].title}`,
@@ -58,7 +59,7 @@ export default async function DocPage({ params }: DocProps) {
   const renderProbe = await getRequestRenderProbe();
   const navigation = getDocsNavigation(locale, page.slugs);
   const strings = labels[locale];
-  const language = contentLocale(page.path);
+  const language = contentLocale(page.data.info.path);
   const toc = page.data.toc.map((item) => ({ ...item, title: tocLabel(item.title) }));
 
   return (
@@ -68,9 +69,16 @@ export default async function DocPage({ params }: DocProps) {
         <TableOfContents items={toc} label={strings.toc} overview={strings.overview} />
         <main className="site-doc-main" data-docs-render={renderProbe}>
           <div className="site-doc-title">
-            <h1 id="_top" lang={locales[language].lang} tabIndex={-1}>
-              {page.data.title}
-            </h1>
+            <div className="site-doc-title-inner">
+              <h1 id="_top" lang={locales[language].lang} tabIndex={-1}>
+                {page.data.title}
+              </h1>
+              <DocPageActions
+                markdownHref={docsMarkdownHref(locale, page.slugs)}
+                filename={`${page.slugs.at(-1)}.md`}
+                strings={strings.pageActions}
+              />
+            </div>
           </div>
           <div className="site-doc-inner">
             {language !== locale && (

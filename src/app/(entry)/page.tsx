@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { robots: { index: false } };
+import { defaultLocale, docsHref, locales } from "@/config/site";
+
+import { BrowserLocaleRedirect } from "./BrowserLocaleRedirect";
+
+export const metadata: Metadata = { robots: { index: false }, icons: "/favicon.svg" };
 
 export default function EntryPage() {
+  const href = docsHref(defaultLocale);
+
   return (
     <main>
-      <meta httpEquiv="refresh" content="0;url=/en/" />
-      <a href="/en/">Continue in English</a>
+      <BrowserLocaleRedirect />
+      <noscript>
+        <meta httpEquiv="refresh" content={`0;url=${href}`} />
+      </noscript>
+      <a href={href}>{locales[defaultLocale].label}</a>
     </main>
   );
 }
