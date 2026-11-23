@@ -7,6 +7,12 @@ dist/
 next-env.d.ts
 *.tsbuildinfo
 
+# Cloudflare Workers build output and local secrets
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
 # dependencies
 node_modules/
 

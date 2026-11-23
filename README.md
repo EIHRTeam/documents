@@ -43,6 +43,14 @@ HOSTNAME=0.0.0.0 PORT=3000 node .next-ssr/standalone/server.js
 
 Deploy the complete `.next-ssr/standalone/` directory on a compatible Node.js host. The build copies the public files and Next.js static resources into it. The document pages render on incoming requests. To verify rendering, start the server with `DOCS_VERIFY_SSR=1`. Two direct GETs to the same document should return different `data-docs-render` values in the HTML and both responses should include `Cache-Control: no-store` among their cache directives.
 
+## Cloudflare Workers deployment
+
+GitHub Actions deploys the SSR site to the `skland-xml-docs` Worker after each push to `main`. It also supports manual runs from `main`. [Deployment workflow](.github/workflows/deploy-worker.yml)
+
+Enable a `workers.dev` subdomain for the deployment account and add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository Actions secrets. Use the **Edit Cloudflare Workers** token template scoped to the deployment account.
+
+For a local preview in the Workers runtime, run `pnpm build:worker` followed by `pnpm exec opennextjs-cloudflare preview`.
+
 ## Documentation structure
 
 | Language            | Content directory           | URL prefix  | HTML language tag |

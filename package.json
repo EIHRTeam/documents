@@ -8,6 +8,8 @@
     "build": "pnpm build:spa",
     "build:spa": "node scripts/build.mjs spa",
     "build:ssr": "node scripts/build.mjs ssr",
+    "build:worker": "DOCS_BUILD_TARGET=worker opennextjs-cloudflare build",
+    "deploy:worker": "opennextjs-cloudflare deploy",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "oxlint",
     "format": "oxfmt",
@@ -35,6 +37,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.18",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/d3-transition": "^3.0.9",
     "@types/mdx": "^2.0.14",
@@ -45,6 +48,7 @@
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "wrangler": "4.166.0"
   }
 }
