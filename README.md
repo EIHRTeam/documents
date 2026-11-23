@@ -1,15 +1,55 @@
 # SKLAND XML Docs
 
+Documentation site for the [SKLAND Wiki XML format](https://github.com/EIHRTeam/xml).<br>
+Built on Next.js, React, TypeScript, and Fumadocs.
+
 ## Development
 
 ```sh
-pnpm install
-pnpm astro dev --background
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm typecheck
 ```
 
-Open <http://localhost:4321/>. Use `pnpm astro dev status`, `pnpm astro dev logs`, and `pnpm astro dev stop` to manage the background server.
+Open <http://localhost:3000/>. The site root opens the homepage matching the visitor's browser language preferences and defaults to Simplified Chinese if none match. Development and production use the same MDX source, React layout, and search index.
 
-Run `pnpm build` to generate the static site in `dist/` and `pnpm preview` to preview it locally.
+Run `pnpm lint` to check the code with Oxlint. Use `pnpm format` to apply Oxfmt or `pnpm format:check` to check formatting. These commands use the project configuration, which excludes the authored docs in `src/content/docs/` from formatting.
+
+## Static deployment
+
+```sh
+pnpm build:spa
+python3 -m http.server 3000 --directory dist
+```
+
+`pnpm build` also produces the static site. Publish the whole `dist/` directory, including `_next/` and the route data files next to each page. The host must serve `index.html` for directory URLs and return `404.html` with HTTP status 404 for missing paths.
+
+```nginx
+root /var/www/documents/dist;
+index index.html;
+error_page 404 /404.html;
+
+location / {
+    try_files $uri $uri/ =404;
+}
+```
+
+## Node deployment
+
+```sh
+pnpm build:ssr
+HOSTNAME=0.0.0.0 PORT=3000 node .next-ssr/standalone/server.js
+```
+
+Deploy the complete `.next-ssr/standalone/` directory on a compatible Node.js host. The build copies the public files and Next.js static resources into it. The document pages render on incoming requests. To verify rendering, start the server with `DOCS_VERIFY_SSR=1`. Two direct GETs to the same document should return different `data-docs-render` values in the HTML and both responses should include `Cache-Control: no-store` among their cache directives.
+
+## Cloudflare Workers deployment
+
+GitHub Actions deploys the SSR site to the `skland-xml-docs` Worker after each push to `main`. It also supports manual runs from `main`. [Deployment workflow](.github/workflows/deploy-worker.yml)
+
+Enable a `workers.dev` subdomain for the deployment account and add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository Actions secrets. Use the **Edit Cloudflare Workers** token template scoped to the deployment account.
+
+For a local preview in the Workers runtime, run `pnpm build:worker` followed by `pnpm exec opennextjs-cloudflare preview`.
 
 ## Documentation structure
 
@@ -19,14 +59,22 @@ Run `pnpm build` to generate the static site in `dist/` and `pnpm preview` to pr
 | Simplified Chinese  | `src/content/docs/zh-cn/`   | `/zh-cn/`   | `zh-CN`           |
 | Traditional Chinese | `src/content/docs/zh-hant/` | `/zh-hant/` | `zh-TW`           |
 
-The site root opens the English homepage. Starlight serves English content with a notice when a translation is missing. The `zh-TW` language tag selects Starlight's built-in Traditional Chinese interface while the URL uses `/zh-hant/`.
+Give corresponding pages the same relative path in each language directory, such as `guides/example.mdx`. When a translation is missing, the site displays a translation notice and uses the Simplified Chinese version if available. English-only pages also serve as fallbacks. The sidebar follows the `guides/`, `reference/`, and `literature/` directories. Edit localized interface labels in `src/config/messages.ts` and result messages in `src/content/i18n/`.
 
-Give corresponding pages the same relative path in each language folder, such as `guides/example.mdx`. The language menu uses that path to open the equivalent page in the selected language. Starlight builds the Guides and Reference sidebar groups from the `guides/` and `reference/` directories.
+Use `.mdx` to import React components into content. Interactive components such as `Counter` declare `"use client"` in their own module.
 
-Starlight supplies the interface translations. To override a label, add it to a JSON dictionary in `src/content/i18n/` named for the HTML language tag, such as `zh-TW.json`. The scaffold includes `en.json` as a starting point for overrides and uses Starlight's English defaults.
+## Navigation
 
-## React components
+Same-tab page links use the App Router and a 180ms React view transition on supporting browsers. Links to sections scroll to their targets. The reduced-motion setting disables the route animation and smooth section scrolling. Browser Back and Forward restore the history entry and its scroll position with an immediate page change. To reproduce the difference, scroll on `/en/literature/smart-questions/`, choose Language Reference in the sidebar, then use Back and Forward. [Next.js view transitions](https://nextjs.org/docs/app/guides/view-transitions#browser-history-navigation)
 
-Keep shared React components in `src/components/`. Use `.mdx` when a documentation page needs to import a component. Add `client:load` to hydrate an interactive example as the page loads, as shown in the three Getting Started pages.
+## Legal
 
-`astro.config.mjs` enables the experimental Oxc React Compiler through `@astrojs/react`. It compiles eligible React components for the browser.
+Copyright © 2026 Endfield Industries Human Resource Team.
+
+The code of this website licensed under [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+The documentation content are licensed under [Creative Commons Attribution-ShareAlike 3.0 China Mainland](https://creativecommons.org/licenses/by-sa/3.0/cn/).
+
+The `@eihrteam/xml` library is licensed under the [MIT license](https://github.com/EIHRTeam/xml/blob/main/LICENSE).
+
+The Endfield Industries Human Resource Team (EIHRTeam) is a organisation formed by players; it has no financial ties or affiliation with Shanghai Hypergryph Network Technology Co., Ltd. or its associated entities (Hypergryph); it is not endorsed by Hypergryph, and its actions do not represent the views of Hypergryph.

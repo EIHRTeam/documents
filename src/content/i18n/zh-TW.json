@@ -1,9 +1,9 @@
 {
   "navigation.pagination": "文件分頁",
-  "pagefind.load_more": "載入更多結果",
-  "pagefind.many_results": "找到 [COUNT] 筆與「[SEARCH_TERM]」相關的結果",
-  "pagefind.one_result": "找到 [COUNT] 筆與「[SEARCH_TERM]」相關的結果",
-  "pagefind.searching": "正在搜尋「[SEARCH_TERM]」…",
-  "pagefind.zero_results": "找不到與「[SEARCH_TERM]」相關的結果",
+  "search.load_more": "載入更多結果",
+  "search.many_results": "找到 [COUNT] 筆與「[SEARCH_TERM]」相關的結果",
+  "search.one_result": "找到 [COUNT] 筆與「[SEARCH_TERM]」相關的結果",
+  "search.searching": "正在搜尋「[SEARCH_TERM]」…",
+  "search.zero_results": "找不到與「[SEARCH_TERM]」相關的結果",
   "search.unavailable": "目前無法使用搜尋，請再試一次。"
 }

@@ -1,4 +1,12 @@
+"use client";
+
+import {
+  useHighlightQuery,
+  useStaticSearch,
+  type SearchResultItem,
+} from "fumadocs-core/search/client";
 import { CornerDownRightIcon, FileTextIcon, SearchIcon, XIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,9 +20,10 @@ import {
 } from "@/components/ui/command";
 import { DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import type { Locale } from "@/config/site";
 import { scrollToSection } from "@/lib/section-navigation";
 
-import { searchPages, type SearchSection } from "./pagefind";
+import { closeSidebar } from "@/components/site/MobileSidebar";
 
 interface SearchLabels {
   search: string;
@@ -28,67 +37,103 @@ interface SearchLabels {
   error: string;
 }
 
-type SearchResponse = Awaited<ReturnType<typeof searchPages>>;
-type SearchState = { term: string; response?: SearchResponse };
+interface SearchSection {
+  url: string;
+  title: string;
+  excerpt?: string;
+}
+
+interface SearchPage extends SearchSection {
+  sections: Map<string, SearchSection>;
+}
+
 const pageSize = 5;
+
+function groupResults(items: SearchResultItem[]) {
+  const pages = new Map<string, SearchPage>();
+  for (const item of items.flatMap((item) => (item.type === "table" ? item.rows : [item]))) {
+    const [path, fragment] = item.url.split("#", 2);
+    let page = pages.get(path);
+    if (!page) {
+      const slug = path.split("/").filter(Boolean).at(-1);
+      page = { url: path, title: slug?.replaceAll("-", " ") ?? path, sections: new Map() };
+      pages.set(path, page);
+    }
+    if (item.type === "page") {
+      page.title = item.content;
+      continue;
+    }
+
+    if (item.type === "text") page.excerpt ??= item.content;
+    if (!fragment) continue;
+
+    const current = page.sections.get(item.url);
+    page.sections.set(item.url, {
+      url: item.url,
+      title:
+        item.type === "heading" ? item.content : (current?.title ?? fragment.replaceAll("-", " ")),
+      excerpt: item.type === "text" ? item.content : current?.excerpt,
+    });
+  }
+  return [...pages.values()];
+}
 
 function SearchResult({
   result,
   section,
+  query,
   onSelect,
 }: {
   result: SearchSection;
   section?: boolean;
+  query: string;
   onSelect: (url: string) => void;
 }) {
   const Icon = section ? CornerDownRightIcon : FileTextIcon;
+  const highlight = useHighlightQuery(query);
   return (
     <CommandItem value={result.url} onSelect={onSelect} className="items-start">
       <Icon className="mt-0.5 text-muted-foreground" aria-hidden="true" />
-      <span className="min-w-0 flex-1">
+      <span ref={highlight} className="min-w-0 flex-1">
         <span className="block font-medium wrap-anywhere">{result.title}</span>
-        {/* Pagefind escapes indexed text and emits only the match highlighting markup. */}
-        <span
-          className="line-clamp-2 text-xs wrap-anywhere text-muted-foreground [&_mark]:rounded-xs [&_mark]:bg-primary [&_mark]:text-primary-foreground"
-          dangerouslySetInnerHTML={{ __html: result.excerpt }}
-        />
+        {result.excerpt && (
+          <span className="line-clamp-2 text-xs wrap-anywhere text-muted-foreground">
+            {result.excerpt}
+          </span>
+        )}
       </span>
     </CommandItem>
   );
 }
 
-export function SearchDialog({
-  labels,
-  devWarning,
-}: {
-  labels: SearchLabels;
-  devWarning?: string;
-}) {
+export function SearchDialog({ labels, locale }: { labels: SearchLabels; locale: Locale }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isMac, setIsMac] = useState(false);
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(pageSize);
-  const [state, setState] = useState<SearchState>();
   const input = useRef<HTMLInputElement>(null);
+  const { data, error, onSearchChange } = useStaticSearch({
+    from: "/search-index.json",
+    locale,
+    delayMs: 150,
+  });
   const term = query.trim();
-  const response = state?.term === term ? state.response : undefined;
+  const results = term && data?.query === term ? groupResults(data.items) : [];
   const status = !term
     ? ""
-    : state?.term !== term
-      ? labels.searching
-      : !response
-        ? labels.error
-        : response.count === 0
+    : error
+      ? labels.error
+      : data?.query !== term
+        ? labels.searching
+        : results.length === 0
           ? labels.empty
-          : response.count === 1
+          : results.length === 1
             ? labels.one
             : labels.many;
 
   function changeOpen(next: boolean) {
-    if (next) {
-      const sidebar = document.getElementById("starlight__sidebar");
-      if (sidebar?.matches(":popover-open")) sidebar.hidePopover();
-    }
+    if (next) closeSidebar();
     setOpen(next);
   }
 
@@ -109,27 +154,9 @@ export function SearchDialog({
     return () => window.removeEventListener("keydown", shortcut);
   }, [open]);
 
-  useEffect(() => {
-    if (!open || !term || devWarning) return;
-
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        const response = await searchPages(term, limit);
-        if (!cancelled) setState({ term, response });
-      } catch {
-        if (!cancelled) setState({ term });
-      }
-    }, 150);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [devWarning, limit, open, term]);
-
   function navigate(url: string) {
     setOpen(false);
-    if (!scrollToSection(url)) window.location.assign(url);
+    if (!scrollToSection(url)) router.push(url);
   }
 
   return (
@@ -138,7 +165,7 @@ export function SearchDialog({
       onOpenChange={changeOpen}
       title={labels.search}
       description={null}
-      initialFocus={devWarning ? undefined : input}
+      initialFocus={input}
       className="top-[20dvh] flex max-h-[calc(80dvh-1rem)] flex-col gap-0 sm:max-w-xl"
       trigger={
         <DialogTrigger
@@ -173,57 +200,55 @@ export function SearchDialog({
       >
         <XIcon aria-hidden="true" />
       </DialogClose>
-      {devWarning ? (
-        <p className="p-4 pe-11 whitespace-pre-line text-muted-foreground">{devWarning}</p>
-      ) : (
-        <Command shouldFilter={false} vimBindings={false} label={labels.search}>
-          <div className="shrink-0 pe-9 pb-1">
-            <CommandInput
-              ref={input}
-              placeholder={labels.search}
-              value={query}
-              onValueChange={(value) => {
-                setQuery(value);
-                setLimit(pageSize);
-              }}
-            />
-          </div>
-          <p
-            role="status"
-            className={status ? "px-3 pt-2 pb-1 text-xs text-muted-foreground" : "sr-only"}
-          >
-            {status
-              .replaceAll("[COUNT]", String(response?.count ?? 0))
-              .replaceAll("[SEARCH_TERM]", () => term)}
-          </p>
-          <CommandList label={labels.search} className="max-h-[60dvh]">
-            {response && response.pages.length > 0 && (
-              <CommandGroup>
-                {response.pages.map((page) => (
-                  <div key={page.url}>
-                    <SearchResult
-                      result={{ ...page, title: page.meta.title ?? page.url }}
-                      onSelect={navigate}
-                    />
-                    {page.sub_results
-                      .filter(({ url }) => url !== page.url && url !== `${page.url}#_top`)
-                      .map((section) => (
-                        <div key={section.url} className="ms-5">
-                          <SearchResult result={section} section onSelect={navigate} />
-                        </div>
-                      ))}
-                  </div>
-                ))}
-                {response.count > response.pages.length && (
-                  <CommandItem value="load-more" onSelect={() => setLimit(limit + pageSize)}>
-                    {labels.loadMore}
-                  </CommandItem>
-                )}
-              </CommandGroup>
-            )}
-          </CommandList>
-        </Command>
-      )}
+      <Command shouldFilter={false} vimBindings={false} label={labels.search}>
+        <div className="shrink-0 pe-9 pb-1">
+          <CommandInput
+            ref={input}
+            placeholder={labels.search}
+            value={query}
+            onValueChange={(value) => {
+              setQuery(value);
+              onSearchChange(value.trim());
+              setLimit(pageSize);
+            }}
+          />
+        </div>
+        <p
+          role="status"
+          className={status ? "px-3 pt-2 pb-1 text-xs text-muted-foreground" : "sr-only"}
+        >
+          {status
+            .replaceAll("[COUNT]", String(results.length))
+            .replaceAll("[SEARCH_TERM]", () => term)}
+        </p>
+        <CommandList label={labels.search} className="max-h-[60dvh]">
+          {results.length > 0 && (
+            <CommandGroup>
+              {results.slice(0, limit).map((page) => (
+                <div key={page.url}>
+                  <SearchResult key={term} result={page} query={term} onSelect={navigate} />
+                  {[...page.sections.values()].map((section) => (
+                    <div key={section.url} className="ms-5">
+                      <SearchResult
+                        key={term}
+                        result={section}
+                        section
+                        query={term}
+                        onSelect={navigate}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+              {results.length > limit && (
+                <CommandItem value="load-more" onSelect={() => setLimit(limit + pageSize)}>
+                  {labels.loadMore}
+                </CommandItem>
+              )}
+            </CommandGroup>
+          )}
+        </CommandList>
+      </Command>
     </CommandDialog>
   );
 }
