@@ -11,6 +11,10 @@ const scrollKeys = new Set([
 
 let cancelActiveScroll: (() => void) | undefined;
 
+export function cancelSectionScroll() {
+  cancelActiveScroll?.();
+}
+
 function findSection(hash: string) {
   try {
     return document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -48,7 +52,7 @@ export function scrollToSection(href: string): boolean {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (!section) return false;
 
-  cancelActiveScroll?.();
+  cancelSectionScroll();
 
   const root = document.scrollingElement ?? document.documentElement;
   const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
@@ -149,6 +153,6 @@ export function initSectionNavigation() {
   document.addEventListener("click", handleClick);
   return () => {
     document.removeEventListener("click", handleClick);
-    cancelActiveScroll?.();
+    cancelSectionScroll();
   };
 }

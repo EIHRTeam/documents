@@ -52,6 +52,17 @@ function tocLabel(label: ReactNode): ReactNode {
   });
 }
 
+function headingText(label: ReactNode): string {
+  return Children.toArray(label)
+    .map((child) => {
+      if (typeof child === "string" || typeof child === "number") return String(child);
+      return isValidElement<{ children?: ReactNode }>(child)
+        ? headingText(child.props.children)
+        : "";
+    })
+    .join("");
+}
+
 export default async function DocPage({ params }: DocProps) {
   const doc = await getDoc(params);
   if (!doc) notFound();
@@ -60,7 +71,14 @@ export default async function DocPage({ params }: DocProps) {
   const navigation = getDocsNavigation(locale, page.slugs);
   const strings = labels[locale];
   const language = contentLocale(page.data.info.path);
-  const toc = page.data.toc.map((item) => ({ ...item, title: tocLabel(item.title) }));
+  const firstH1 = page.data.toc.find(({ depth }) => depth === 1);
+  const duplicateTitle =
+    firstH1 && headingText(firstH1.title).trim() === page.data.title.trim()
+      ? firstH1.url
+      : undefined;
+  const toc = page.data.toc
+    .filter(({ url }) => url !== duplicateTitle)
+    .map((item) => ({ ...item, title: tocLabel(item.title) }));
 
   return (
     <SiteFrame locale={locale} slugs={page.slugs} hasSidebar>
@@ -86,7 +104,7 @@ export default async function DocPage({ params }: DocProps) {
                 {strings.fallback}
               </p>
             )}
-            <DocBody page={page} locale={locale} />
+            <DocBody page={page} locale={locale} duplicateTitleId={duplicateTitle?.slice(1)} />
             <footer className="site-doc-footer">
               <DocsPagination locale={locale} {...navigation} />
             </footer>

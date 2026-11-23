@@ -85,6 +85,8 @@ description: 本文档站点的语言路径和翻译回退规则。
 fn main() {
     println!("Hello, World!");
 }
+```
+
 ```rust
 use std::collections::HashMap;
 

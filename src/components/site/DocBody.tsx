@@ -12,12 +12,22 @@ import { Mermaid } from "./Mermaid";
 
 type Doc = NonNullable<ReturnType<typeof source.getPage>>;
 
-export function DocBody({ page, locale }: { page: Doc; locale: Locale }) {
+export function DocBody({
+  page,
+  locale,
+  duplicateTitleId,
+}: {
+  page: Doc;
+  locale: Locale;
+  duplicateTitleId?: string;
+}) {
   const strings = labels[locale];
   const language = contentLocale(page.data.info.path);
   const Body = page.data.body;
   const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
     function Heading({ id, children, ...props }: ComponentPropsWithoutRef<typeof Tag>) {
+      // Keep deep links to the original title working after removing its duplicate heading.
+      if (Tag === "h1" && id && id === duplicateTitleId) return <div id={id} tabIndex={-1} />;
       return (
         <Tag tabIndex={id ? -1 : undefined} {...props} id={id}>
           {children}

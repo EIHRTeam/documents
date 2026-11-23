@@ -94,7 +94,8 @@ function MobileToc({ items, label, overview }: TocProps) {
               return (
                 <li
                   key={url}
-                  className={depth > 2 ? "ms-2 border-s border-border ps-1" : undefined}
+                  className={depth > 2 ? "border-s border-border ps-1" : undefined}
+                  style={depth > 2 ? { marginInlineStart: `${(depth - 2) * 0.5}rem` } : undefined}
                 >
                   <a
                     href={url}
@@ -126,11 +127,7 @@ export function TableOfContents({ items, label, overview }: TocProps) {
   const reducedMotion = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, () => false);
   return (
     <TOCProvider toc={items}>
-      <MobileToc
-        items={items.filter((item) => item.depth === 2 || item.depth === 3)}
-        label={label}
-        overview={overview}
-      />
+      <MobileToc items={items} label={label} overview={overview} />
       {items.length > 0 && (
         <nav aria-label={label} className="site-desktop-toc">
           <h2 className="inline-flex items-center gap-1.5 text-sm text-fd-muted-foreground">

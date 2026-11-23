@@ -53,13 +53,17 @@ function groupResults(items: SearchResultItem[]) {
   const pages = new Map<string, SearchPage>();
   for (const item of items.flatMap((item) => (item.type === "table" ? item.rows : [item]))) {
     const [path, fragment] = item.url.split("#", 2);
+    let page = pages.get(path);
+    if (!page) {
+      const slug = path.split("/").filter(Boolean).at(-1);
+      page = { url: path, title: slug?.replaceAll("-", " ") ?? path, sections: new Map() };
+      pages.set(path, page);
+    }
     if (item.type === "page") {
-      pages.set(path, { url: path, title: item.content, sections: new Map() });
+      page.title = item.content;
       continue;
     }
 
-    const page = pages.get(path);
-    if (!page) continue;
     if (item.type === "text") page.excerpt ??= item.content;
     if (!fragment) continue;
 
