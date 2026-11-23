@@ -10,7 +10,7 @@ export default defineConfig({
     remarkImageOptions: false,
     rehypeCodeOptions: {
       icon: false,
-      themes: { dark: "night-owl", light: "night-owl-light" },
+      themes: { dark: "dark-plus", light: "night-owl-light" },
     },
   },
 });
