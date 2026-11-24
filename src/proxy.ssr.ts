@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|assets/|markdown/|favicon\\.svg$|search-index\\.json$).*)"],
+  matcher: ["/((?!_next/|assets/|markdown/|schema/|favicon\\.svg$|search-index\\.json$).*)"],
 };

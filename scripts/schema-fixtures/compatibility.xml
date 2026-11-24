@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="skland-wiki-v1.xsd">
+    <chapters name="兼容写法">
+        <chapter name="透传属性" size="2x3" audio="false">
+            <align value="custom">文本</align>
+            <line kind="custom"/>
+            <ul>
+                <li>母项</li>
+                <ol><li>同级旧式子列表</li></ol>
+                <li><ul><li>内嵌子列表</li></ul></li>
+            </ul>
+            <img>
+                <url>https://example.com/1_hash.png</url>
+                <description/>
+                <format>png</format>
+                <size>custom</size>
+                <height>100</height>
+                <width>100</width>
+            </img>
+            <img>
+                <url>https://example.com/2_hash.png</url>
+                <description/>
+                <id>2</id>
+                <width>100</width>
+                <height>100</height>
+                <size>custom</size>
+            </img>
+            <video kind="bilibili" id="BV1c49DBjEzq"/>
+        </chapter>
+    </chapters>
+    <description source="NULL">
+        <annotation>
+            <content>
+                <table header=" row " widths="100">
+                    <tr><th rowspan="2">跨行表头</th></tr>
+                    <tr/>
+                </table>
+            </content>
+            <title>含表格的注释</title>
+        </annotation>
+        <table widths="100">
+            <tr>
+                <td>
+                    <quote><b><annotation><title>表内注释</title><content>说明</content></annotation></b></quote>
+                </td>
+            </tr>
+        </table>
+    </description>
+    <itemId>1</itemId>
+    <metainfo>
+        <subTypes/>
+        <cover showInDetail="TRUE"/>
+        <name>结构兼容性示例</name>
+    </metainfo>
+    <chapters name="空章节组"/>
+    <publicMeta>{"item":{}}</publicMeta>
+</sklandDocument>

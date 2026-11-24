@@ -15,6 +15,8 @@ Open <http://localhost:3000/>. The site root opens the homepage matching the vis
 
 Run `pnpm lint` to check the code with Oxlint. Use `pnpm format` to apply Oxfmt or `pnpm format:check` to check formatting. These commands use the project configuration, which excludes the authored docs in `src/content/docs/` from formatting.
 
+Production builds run `pnpm check:schema` to validate the XML fixtures and Schema reference examples. This check requires `xmllint` with XML Schema support. macOS provides it at `/usr/bin/xmllint`. On Debian or Ubuntu, install `libxml2-utils`.
+
 ## Static deployment
 
 ```sh
@@ -59,7 +61,7 @@ For a local preview in the Workers runtime, run `pnpm build:worker` followed by 
 | Simplified Chinese  | `src/content/docs/zh-cn/`   | `/zh-cn/`   | `zh-CN`           |
 | Traditional Chinese | `src/content/docs/zh-hant/` | `/zh-hant/` | `zh-TW`           |
 
-Give corresponding pages the same relative path in each language directory, such as `guides/example.mdx`. When a translation is missing, the site displays a translation notice and uses the Simplified Chinese version if available. English-only pages also serve as fallbacks. The sidebar follows the `guides/`, `reference/`, and `literature/` directories. Edit localized interface labels in `src/config/messages.ts` and result messages in `src/content/i18n/`.
+Give corresponding pages the same relative path in each language directory, such as `guides/example.mdx`. When a translation is missing, the site displays a translation notice and uses the Simplified Chinese version if available. English-only pages also serve as fallbacks. The sidebar follows the `guides/`, `reference/`, `schema/`, and `literature/` directories. Edit localized interface labels in `src/config/messages.ts` and result messages in `src/content/i18n/`.
 
 Use `.mdx` to import React components into content. Interactive components such as `Counter` declare `"use client"` in their own module.
 

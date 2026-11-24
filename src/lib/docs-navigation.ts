@@ -5,7 +5,7 @@ import { source } from "./source";
 export function getDocsNavigation(locale: Locale, slugs: string[]) {
   const current = docsHref(locale, slugs);
   const pages = source.getPages(locale);
-  const groups = (["guides", "reference", "literature"] as const).map((id) => ({
+  const groups = (["guides", "reference", "schema", "literature"] as const).map((id) => ({
     id,
     label: labels[locale][id],
     links: pages

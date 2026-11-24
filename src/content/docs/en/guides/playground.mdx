@@ -1,0 +1,21 @@
+---
+title: Online playground
+description: Edit SKLAND Wiki XML and convert between XML and Wiki JSON in your browser.
+---
+
+import { Playground, TryIt } from "../../../../components/playground/Playground";
+import { playgroundExamples } from "../../../../components/playground/examples";
+
+Use the playground to check SKLAND Wiki XML you write by hand, or convert an existing Wiki JSON entry to XML for editing. Your input and results stay in your browser.
+
+## Convert an entry
+
+Choose the conversion direction, edit the built-in example or paste a complete entry, then select **Convert**. To copy the result, select the copy icon in the lower-right corner of the output. On desktop, move the pointer over the output to reveal the icon. If the conversion fails, use the error message to correct your input and try again.
+
+<Playground title="SKLAND entry converter" />
+
+## Try the bold element
+
+Expand **Try it**, change `<b>sample</b>` in the description to `<b>bold text</b>`, then select **Convert**. In the Wiki JSON output, find the inline element that contains `bold text` and `"bold": true`.
+
+<TryIt title="Bold element example" initialInput={playgroundExamples.en.xml} />

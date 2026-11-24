@@ -1,0 +1,21 @@
+---
+title: 線上 Playground
+description: 在瀏覽器中編輯森空島 Wiki XML，並在 XML 與 Wiki JSON 之間轉換。
+---
+
+import { Playground, TryIt } from "../../../../components/playground/Playground";
+import { playgroundExamples } from "../../../../components/playground/examples";
+
+使用 Playground 可以檢查手寫的森空島 Wiki XML，也可以將現有的 Wiki JSON 轉成 XML 後再編輯。輸入和結果都在目前的瀏覽器中處理。
+
+## 轉換條目
+
+選擇轉換方向，編輯內建範例或貼上完整條目，然後按一下「轉換」。轉換成功後，使用輸出區右下角的複製圖示。在桌面上將滑鼠移到輸出區即可顯示圖示。如果轉換失敗，可依照錯誤訊息修正輸入並再試一次。
+
+<Playground title="森空島條目轉換" />
+
+## 試用粗體元素
+
+展開「試一試」，將描述中的 `<b>範例</b>` 改成 `<b>粗體文字</b>`，然後按一下「轉換」。在 Wiki JSON 結果中，找到包含「粗體文字」和 `"bold": true` 的行內元素。
+
+<TryIt title="粗體元素範例" initialInput={playgroundExamples["zh-hant"].xml} />

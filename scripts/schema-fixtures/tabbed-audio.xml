@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Reduced and anonymized from the tabbed voice chapter of Wiki item 7. -->
+<sklandDocument>
+    <itemId>1</itemId>
+    <metainfo>
+        <name>语音示例</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+    <chapters name="语音记录">
+        <chapter size="large" name="干员语音" audio="true">
+            <tab name="中文" icon="">
+                <audios>
+                    <audio name="行动准备" src="https://example.com/zh.wav">行动即将开始。<br/>准备就绪。</audio>
+                </audios>
+            </tab>
+            <tab name="英语" icon="">
+                <audios>
+                    <audio name="行动准备" src="https://example.com/en.wav">Ready for action.</audio>
+                </audios>
+            </tab>
+        </chapter>
+    </chapters>
+</sklandDocument>
