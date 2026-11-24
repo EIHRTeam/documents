@@ -27,7 +27,7 @@
     "d3-transition": "^3.0.2",
     "fumadocs-core": "16.19.5",
     "fumadocs-mdx": "15.6.4",
-    "katex": "^0.16.47",
+    "katex": "^0.18.2",
     "lucide-react": "^1.75.0",
     "mermaid": "^12.3.0",
     "monaco-editor": "0.58.0",
