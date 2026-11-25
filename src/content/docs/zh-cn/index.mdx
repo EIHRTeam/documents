@@ -1,14 +1,47 @@
 ---
 title: 森空岛 Wiki XML 格式文档
-description: 欢迎阅访问森空岛 WIki XML 格式文档
-template: splash
+description: 森空岛 Wiki XML 条目格式规范、@eihrteam/xml 转换器手册与 @eihrteam/xml-lsp 语言服务文档。
 hero:
-  tagline: 森空岛 XML 格式的使用指南与参考资料。
+  tagline: 森空岛 Wiki XML 条目格式的完整规范、转换器 API 与 CLI 手册、LSP 语言服务及在线 Playground。面向 @eihrteam/xml v1.0.0。
   actions:
-    - text: 快速入门
-      link: /zh-cn/guides/example/
+    - text: 快速上手
+      link: /zh-cn/guides/quick-start/
       icon: right-arrow
-    - text: 参考资料
-      link: /zh-cn/reference/example/
+    - text: XML 元素参考
+      link: /zh-cn/elements/overview/
+      variant: secondary
+    - text: 在线 Playground
+      link: /zh-cn/guides/playground/
       variant: minimal
 ---
+
+## 按角色进入文档
+
+本站按读者的实际任务组织内容，覆盖手写与审阅条目、开发集成工具、配置编辑器语言服务以及构建 Agent 自动化流程。
+
+### Wiki 编辑者与内容维护者
+
+手写、审阅或迁移森空岛 Wiki 条目，使用在线工具和编辑器获得即时补全与校验。
+
+- [什么是森空岛 Wiki XML](./guides/what-is-skland-xml/)：了解格式设计目标、与 Wiki JSON 的体积实测对比，以及完整工具链。
+- [快速上手](./guides/quick-start/)：编写第一份完整条目，并在浏览器或命令行中完成转换校验。
+- [XML 元素概览](./elements/overview/)：查阅全部文档、章节、块级与行内元素的属性、示例与 JSON 对应结构。
+- [在线 Playground](./guides/playground/)：无需安装依赖，直接在浏览器内互转 XML 与 Wiki JSON。
+
+### 开发者与工具集成者
+
+在脚本、编辑器扩展或构建流水线中集成 `@eihrteam/xml` 转换器与 `@eihrteam/xml-lsp` 语言服务。
+
+- [npm 包安装与概览](./package/overview/)：在 Node.js 或浏览器中调用 `@eihrteam/xml` 转换与解析 API。
+- [CLI 命令行参考](./package/cli/)：在终端与管道中转换 `json`、`xml` 与 `submit-json`。
+- [Language Server Protocol 概览](./lsp/overview/)：使用 `@eihrteam/xml-lsp` 为 Monaco、Ace、VS Code 与 Chromium MV3 接入本地诊断、补全、悬停与格式化。
+- [JSON 与 XML 对照总览](./mapping/overview/)：理解 `InfoRoot`、`SubmitRoot` 与 `<sklandDocument>` 的字段映射关系。
+- [报错信息参考](./errors/xml-syntax-and-structure/)：按报错消息定位转换失败原因并查看修正方法。
+
+### LLM 与 Agent 工作流
+
+以最小上下文约束让模型稳定读写条目，并借助转换器、XSD Schema 与 LSP 形成自动化校验闭环。
+
+- [让 LLM 编写 XML](./guides/writing-xml-with-llm/)：用于系统提示词的精简规则清单与常见错误规避。
+- [Agent 接入指南](./guides/agent-integration/)：结合 CLI、Node API、`referenceJson` 与 LSP 构建可靠的条目编辑管线。
+- [XSD Schema](./schema/)：下载 XSD 1.0 文件，配合 `xmllint` 或编辑器完成静态结构校验。

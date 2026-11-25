@@ -1,0 +1,139 @@
+---
+title: <video> 与 <line>
+description: 外部视频嵌入元素 <video> 与水平分隔线元素 <line> 的属性、取值校验与 JSON 映射规范。
+order: 13
+pageType: element
+elements:
+  - video
+  - line
+---
+
+`<video>` 和 `<line>` 是两个结构简洁的块级元素，分别用于在条目正文中嵌入受支持的外部视频播放器和插入预设样式的水平分隔线。两者都不承载子内容，仅通过属性声明目标资源或外观类型。
+
+## 本页内容
+
+本页涵盖以下两个块级元素：
+
+- **`<video>`**：外部视频块，必须同时提供受校验的 `kind` 平台标识和非空 `id` 视频编号。
+- **`<line>`**：水平分隔线块，通过 `kind` 属性指定线型样式（透传）。
+
+## 试一试
+
+展开交互编辑器，修改 `<video>` 的 `kind`（`bilibili` 或 `skland`）或更换 `<line>` 的 `kind` 数值，查看输出的 `externalVideo` 与 `horizontalLine` 块。
+
+<TryIt
+  title="<video> 与 <line> 示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>100</itemId>
+    <metainfo>
+        <name>视频与分隔线示例</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description>
+        <video kind="bilibili" id="BV1c49DBjEzq"/>
+        <line kind="1"/>
+        <line kind="5"/>
+    </description>
+</sklandDocument>`}
+/>
+
+## 属性
+
+下表列出 `<video>` 与 `<line>` 的全部属性及校验规则。
+
+| 元素 | 属性 | 必填 | 取值与校验 | 说明 |
+| --- | --- | --- | --- | --- |
+| `<video>` | `kind` | 是 | `skland`、`bilibili`（严格校验） | 视频来源平台标识 |
+| `<video>` | `id` | 是 | 非空字符串 | 平台视频 ID（如 Bilibili 的 BV 号或森空岛视频 ID） |
+| `<line>` | `kind` | 否 | 常见 `1`、`2`、`3`、`4`、`5`；透传（已观察到，待确认） | 分隔线样式编号，省略时默认为空字符串 |
+
+## 示例
+
+以下示例展示双平台视频、五种已观察到的分隔线以及两类常见视频报错。
+
+### 嵌入两个平台的视频与五种分隔线
+
+手写时可使用自闭合形式 `<video .../>` 与 `<line .../>`；`renderXml()` 规范化输出时统一渲染为成对空标签 `<video ...></video>` 与 `<line ...></line>`。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>101</itemId>
+    <metainfo>
+        <name>媒体与分隔线</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description>
+        <video kind="bilibili" id="BV1c49DBjEzq"></video>
+        <line kind="1"></line>
+        <line kind="2"></line>
+        <line kind="3"></line>
+        <line kind="4"></line>
+        <line kind="5"></line>
+        <video kind="skland" id="video-demo-01"></video>
+    </description>
+</sklandDocument>
+```
+
+每个 `<video>` 对应 JSON 中的 `externalVideo` 块，每个 `<line>` 对应 `horizontalLine` 块。
+
+### `<video>` 使用不受支持的平台 `kind`（错误写法）
+
+`<video>` 的 `kind` 仅允许 `skland` 和 `bilibili`。
+
+```xml invalid
+<sklandDocument>
+    <itemId>102</itemId>
+    <metainfo>
+        <name>未知视频平台</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description><video kind="youtube" id="dQw4w9WgXcQ"/></description>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Unsupported external video kind 'youtube'.`。改为 `skland` 或 `bilibili` 即可通过。
+
+### `<video>` 缺少 `id` 属性（错误写法）
+
+`<video>` 必须同时提供非空的 `kind` 和 `id`。
+
+```xml invalid
+<sklandDocument>
+    <itemId>103</itemId>
+    <metainfo>
+        <name>缺少视频编号</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description><video kind="bilibili"/></description>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: <video> must include an id attribute.`。补充有效的 `id` 属性即可修复。
+
+## 技术摘要
+
+| 项目 | `<video>` | `<line>` |
+| --- | --- | --- |
+| 内容类别 | 块级外部视频 | 块级分隔线 |
+| 允许的内容 | 空 | 空 |
+| 允许的父元素 | 混合块容器（`<description>`、通用 `<chapter>`、`<tab>`、`<quote>`、`<li>`、`<td>`、`<th>`、`<annotation>` 内的 `<content>`） | 混合块容器 |
+| 是否可为空 | 必须为空 | 必须为空 |
+| 对应 JSON 结构 | `kind: "externalVideo"`, `externalVideo: { id, kind, elementId, type: "external-video", children: [{ text: "" }] }` | `kind: "horizontalLine"`, `horizontalLine: { kind }` |
+
+## 实现说明
+
+- **视频块 ID 与去重限制**：渲染为 Wiki JSON 时，`externalVideo` 块的 `blockMap` 键与 `externalVideo.id` 直接使用视频的 `id` 属性值。在使用 [`referenceJson`](../../glossary/reference-json/) 复用 ID 的模式下，如果同一文档内出现两个相同 `id` 的 `<video>` 块，会触发 `Duplicate fixed video block ID '...'` 错误。
+- **分隔线线型透传**：在官方测试样本中观察到 `kind="1"` 到 `kind="5"` 共五种线型，但转换器本身对 `kind` 仅做字符串透传，不限制其他自定义值。
+
+## 另见
+
+- [`<img>` 图片元素](../img/)
+- [章节模式、图片与多媒体错误](../../errors/chapter-and-media/)
+- [章节与块级元素对照](../../mapping/chapters-and-blocks/)
+- [透传（Pass-through）](../../glossary/pass-through/)

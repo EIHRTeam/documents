@@ -10,6 +10,7 @@
     "build:ssr": "pnpm check:schema && node scripts/build.mjs ssr",
     "build:worker": "pnpm check:schema && DOCS_BUILD_TARGET=worker opennextjs-cloudflare build",
     "check:schema": "node scripts/check-schema.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "deploy:worker": "opennextjs-cloudflare deploy",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "oxlint",

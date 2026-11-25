@@ -9,6 +9,7 @@ description: 关于本项目
 
 - 项目源代码：[EIHRTeam/xml](https://github.com/EIHRTeam/xml)
 - 森空岛 Wiki XML 格式编译器：[@eihrteam/xml](https://www.npmjs.com/package/@eihrteam/xml)
+- 森空岛 Wiki XML 语言服务（LSP）：[EIHRTeam/xml-lsp](https://github.com/EIHRTeam/xml-lsp) · [@eihrteam/xml-lsp](https://www.npmjs.com/package/@eihrteam/xml-lsp)
 
 ## 关于本站点
 

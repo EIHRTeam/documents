@@ -1,0 +1,146 @@
+---
+title: <metainfo> 与 <description>
+description: 条目基础信息容器 <metainfo> 及其子元素，以及条目富文本简介 <description> 的规范。
+order: 3
+pageType: element
+elements:
+  - metainfo
+  - name
+  - cover
+  - subTypes
+  - subType
+  - description
+---
+
+每个森空岛 Wiki 条目都必须在 `<sklandDocument>` 下包含 `<metainfo>` 与 `<description>` 两个必填容器。`<metainfo>` 描述条目的名称、封面和分类标签，`<description>` 承载条目顶部的富文本简介。
+
+## 本页内容
+
+本页说明以下六个元素：
+
+- **`<metainfo>`**：必填的基础信息容器，必须直接包含 `<name>`、`<cover>` 和 `<subTypes>`。
+- **`<name>`**：条目显示名称，直接文本内容原样保留。
+- **`<cover>`**：封面图片 URL，并通过 `showInDetail` 属性控制详情页是否展示封面。
+- **`<subTypes>`**：条目子分类列表容器，可为空或包含多个 `<subType>`。
+- **`<subType>`**：单项分类键值，必填 `id` 属性，文本内容为分类值。
+- **`<description>`**：条目顶部简介容器，支持完整块级与行内富文本，并可通过 `source="null"` 表示原始 JSON 中 `brief.description` 为 `null`。
+
+## 试一试
+
+展开交互编辑器，修改 `showInDetail`、添加 `<subType>` 或切换 `<description source="null"/>`，观察输出的 `brief` 字段变化。
+
+<TryIt
+  title="<metainfo> 与 <description> 示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>42</itemId>
+    <metainfo>
+        <name>莱万汀</name>
+        <cover showInDetail="true">https://example.com/cover.png</cover>
+        <subTypes>
+            <subType id="10000">10001</subType>
+            <subType id="10253">10261</subType>
+        </subTypes>
+    </metainfo>
+    <description>
+        这里是条目简介，支持<b>粗体</b>、<i>斜体</i>和<color value="f_orange">功能色</color>。
+    </description>
+</sklandDocument>`}
+/>
+
+## 属性
+
+下表列出本页元素支持的属性。
+
+| 元素 | 属性 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `<cover>` | `showInDetail` | 否 | `true`、`false`（不区分大小写） | 默认为 `false`。对应 JSON 中逻辑取反的 `brief.disableCoverShowInDetail` |
+| `<subType>` | `id` | 是 | 任意字符串 | 对应 JSON 的 `subTypeId`。缺少此属性会抛出转换错误 |
+| `<description>` | `source` | 否 | `null`（不区分大小写） | 仅当 `<description>` 为空且 `source="null"` 时，输出 JSON 的 `brief.description` 为 `null` |
+
+## 示例
+
+以下示例展示标准元信息、空简介的两种语义以及缺失必填属性的反例。
+
+### 区分空文档简介与 `null` 简介
+
+当 `<description>` 为空且带有 `source="null"` 时，转换器输出 `brief.description: null`；若省略 `source` 属性，即使内容为空也会生成一个空文档对象（`blockIds: []`）。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>2</itemId>
+    <metainfo>
+        <name>无简介条目</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description source="null"></description>
+</sklandDocument>
+```
+
+如果 `<description source="null">` 内部实际写有非空正文，转换器会保留正文块，并在输出 JSON 时按正常文档对象输出，不再输出 `null`。
+
+### `<subType>` 缺少必填的 `id` 属性
+
+每个 `<subType>` 必须提供 `id` 属性，否则转换器无法生成 `subTypeId`。
+
+```xml invalid
+<sklandDocument>
+    <itemId>1</itemId>
+    <metainfo>
+        <name>错误分类示例</name>
+        <cover/>
+        <subTypes>
+            <subType>10001</subType>
+        </subTypes>
+    </metainfo>
+    <description/>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: <subType> must include an id attribute.`。为元素补上 `id="10000"` 即可通过校验。
+
+### `<metainfo>` 缺少必填的 `<cover>`
+
+`<metainfo>` 必须同时包含 `<name>`、`<cover>` 和 `<subTypes>`，即使条目没有封面图也要保留空的 `<cover/>`。
+
+```xml invalid
+<sklandDocument>
+    <itemId>1</itemId>
+    <metainfo>
+        <name>缺少封面元素</name>
+        <subTypes/>
+    </metainfo>
+    <description/>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Expected <cover> inside <metainfo>.`。添加 `<cover/>` 或 `<cover showInDetail="false"></cover>` 即可修复。
+
+## 技术摘要
+
+| 项目 | `<metainfo>` | `<name>` / `<cover>` | `<subTypes>` / `<subType>` | `<description>` |
+| --- | --- | --- | --- | --- |
+| 内容类别 | 顶层元信息容器 | 元信息字段 | 元信息分类列表 | 混合块级容器 |
+| 允许的内容 | `<name>`、`<cover>`、`<subTypes>` | 纯文本 | `<subTypes>` 仅含 `<subType>`；`<subType>` 仅含纯文本 | 全部块级元素、行内元素与纯文本（允许复杂表格） |
+| 允许的父元素 | `<sklandDocument>` | `<metainfo>` | `<metainfo>` / `<subTypes>` | `<sklandDocument>` |
+| 是否可为空 | 否 | 是 | 是 | 是 |
+| 对应 JSON 结构 | `item.brief` 核心字段 | `brief.name`、`brief.cover` | `brief.subTypeList` | `brief.description`（文档对象或 `null`） |
+
+## 实现说明
+
+- **`showInDetail` 的反转语义**：Wiki JSON 使用 `brief.disableCoverShowInDetail`（布尔值，`true` 表示隐藏封面），而 XML 中使用正向语义 `showInDetail`（`true` 表示展示封面）。注意：读取 JSON 时会解析 `!Boolean(brief.disableCoverShowInDetail)`，而在 `renderWikiJson()` 输出时，源码会删除 `briefExtra.disableCoverShowInDetail`，仅由 `<cover>` 的值写入 `brief.cover`（`showInDetail` 会保留在 `DocumentModel` 中并反映到 XML 渲染）。
+- **文本不裁剪**：`<name>`、`<cover>` 和 `<subType>` 读取直接文本内容（`directTextContent`），不会对首尾空白做裁剪，因此书写时应避免在起止标签内换行缩进。
+- **重复子元素差异**：如果 `<metainfo>` 中出现多个 `<name>`，转换器仅读取第一个，但 [XSD Schema](../../schema/limitations/) 会将其判为错误。编写时每个单值字段只保留一个元素。
+
+<Callout type="warn" title="避免在 <name>、<cover> 与 <subType> 内换行">
+这三个元素不会自动裁剪首尾空白。如果在起止标签之间添加换行与缩进，空白字符会原样进入 JSON 字符串字段。
+</Callout>
+
+## 另见
+
+- [`<sklandDocument>` 与顶层元信息](../document-root/)
+- [条目元信息与 `<publicMeta>` 对照](../../mapping/metainfo-and-public-meta/)
+- [Schema 的校验范围](../../schema/limitations/)
+- [XML 语法与文档结构错误](../../errors/xml-syntax-and-structure/)

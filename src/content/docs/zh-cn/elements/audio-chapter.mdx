@@ -1,0 +1,174 @@
+---
+title: 音频章节
+description: 使用 audio="true" 的音频章节，支持直接 <audios> 列表或多语言音频 <tab> 分组。
+order: 6
+pageType: element
+elements:
+  - audios
+  - audio
+  - tab
+---
+
+当 `<chapter>` 设置属性 `audio="true"` 时，该章节进入**音频模式（audio chapter）**，用于承载角色语音、背景音乐等音频清单与台词文本。音频章节支持两种互斥组织形态：直接包含单个 `<audios>` 容器的平铺列表，或由多个 `<tab>` 组成的多选项卡音频（例如按中文、日语、英语分组的干员语音）。
+
+## 本页内容
+
+本页涵盖音频章节内的三个元素：
+
+- **`<audios>`**：音频列表容器，包含零个或多个 `<audio>` 元素。
+- **`<audio>`**：单条音频记录，通过 `name` 和 `src` 属性记录标题和音频地址，元素正文存放纯文本台词或简介（支持 `<br>` 换行）。
+- **`<tab>`（音频选项卡）**：位于 `<chapter audio="true">` 下的分组选项卡，每个 `<tab>` 内必须恰好包含一个 `<audios>`。
+
+## 试一试
+
+展开交互编辑器，切换或新增音频 `<tab>` 与 `<audio>` 条目，观察生成的 `tabList` 与 `audioList` 结构。
+
+<TryIt
+  title="多选项卡音频章节示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>30</itemId>
+    <metainfo>
+        <name>语音示例</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description/>
+    <chapters name="语音记录">
+        <chapter size="large" name="干员语音" audio="true">
+            <tab name="中文" icon="">
+                <audios>
+                    <audio name="行动准备" src="https://example.com/zh.wav">行动即将开始。<br/>准备就绪。</audio>
+                </audios>
+            </tab>
+            <tab name="英语" icon="">
+                <audios>
+                    <audio name="行动准备" src="https://example.com/en.wav">Ready for action.</audio>
+                </audios>
+            </tab>
+        </chapter>
+    </chapters>
+</sklandDocument>`}
+/>
+
+## 属性
+
+下表列出音频章节相关元素的属性定义。
+
+| 元素 | 属性 | 必填 | 取值与处理 | 说明 |
+| --- | --- | --- | --- | --- |
+| `<chapter>` | `audio` | 是 | `"true"` | 启用音频章节模式 |
+| `<tab>` | `name` | 否 | 任意字符串 | 音频选项卡标题，省略时模型中为 `null`（输出 JSON 为空串） |
+| `<tab>` | `icon` | 否 | 图片 URL 或空串 | 音频选项卡图标地址，省略时模型中为 `null`（输出 JSON 为空串） |
+| `<audios>` | 无 | — | — | 不接受属性 |
+| `<audio>` | `name` | 否 | 任意字符串 | 音频标题，对应 JSON `title`，省略时默认为空字符串 |
+| `<audio>` | `src` | 否 | 音频资源 URL | 音频地址，对应 JSON `resourceUrl`，省略时默认为空字符串 |
+
+## 示例
+
+以下示例展示平铺音频列表、多选项卡音频列表以及两类常见结构错误。
+
+### 直接使用 `<audios>` 的平铺音频章节
+
+当音频不需要分语言或分类切换时，直接在 `<chapter audio="true">` 下放置 `<audios>`。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>31</itemId>
+    <metainfo>
+        <name>原声音乐</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+    <chapters name="多媒体">
+        <chapter size="large" name="原声曲目" audio="true">
+            <audios>
+                <audio name="序曲" src="https://example.com/theme.mp3">
+                    开场主题曲。
+                </audio>
+                <audio name="间奏" src="https://example.com/interlude.mp3">第一段说明<br></br>第二段说明</audio>
+            </audios>
+        </chapter>
+    </chapters>
+</sklandDocument>
+```
+
+输出为 Wiki JSON 时，`tabList` 为空数组，全部音频项位于 `tabDataMap.default.audioList` 中。
+
+### 同时包含直接 `<audios>` 与 `<tab>`（错误写法）
+
+音频章节不能同时混用直属 `<audios>` 与 `<tab>` 选项卡。
+
+```xml invalid
+<sklandDocument>
+    <itemId>32</itemId>
+    <metainfo>
+        <name>混用音频结构</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+    <chapters name="语音">
+        <chapter size="large" name="冲突示例" audio="true">
+            <audios>
+                <audio name="单曲" src="https://example.com/a.mp3">说明</audio>
+            </audios>
+            <tab name="中文">
+                <audios>
+                    <audio name="单曲" src="https://example.com/b.mp3">说明</audio>
+                </audios>
+            </tab>
+        </chapter>
+    </chapters>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Audio chapter '冲突示例' cannot contain both direct <audios> and <tab> elements.`。将全部音频统一放入 `<tab>` 或移除 `<tab>` 改为平铺 `<audios>` 即可修复。
+
+### 音频 `<tab>` 内缺少 `<audios>`
+
+音频章节里的每个 `<tab>` 必须且只能包含一个 `<audios>`。
+
+```xml invalid
+<sklandDocument>
+    <itemId>33</itemId>
+    <metainfo>
+        <name>缺少音频容器</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+    <chapters name="语音">
+        <chapter size="large" name="空选项卡" audio="true">
+            <tab name="中文"></tab>
+        </chapter>
+    </chapters>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Audio chapter '空选项卡' tab 1 must contain exactly one <audios> element.`。在 `<tab>` 内添加空的 `<audios></audios>` 即可通过校验。
+
+## 技术摘要
+
+| 项目 | `<audios>` | `<audio>` | `<tab>`（音频） |
+| --- | --- | --- | --- |
+| 内容类别 | 音频列表容器 | 音频条目 | 音频选项卡容器 |
+| 允许的内容 | 零个或多个 `<audio>` | 纯文本与 `<br>` | 恰好 1 个 `<audios>` |
+| 允许的父元素 | `<chapter audio="true">` 或音频 `<tab>` | `<audios>` | `<chapter audio="true">` |
+| 是否可为空 | 是 | 是 | 否（必须含 1 个 `<audios>`） |
+| 对应 JSON 结构 | `tabDataMap[*].audioList` | `{ title, profile, resourceUrl, id? }` | `tabList[*]` + `tabDataMap[tabId]` |
+
+## 实现说明
+
+- **提交态临时 `id` 字段**：`audioList[*].id` 仅属于 `item/update` 提交态模型。调用 `xmlToSubmitJson()` 时转换器会自动生成或通过 [`referenceJson`](../../glossary/reference-json/) 复用 `id`；调用 `xmlToWikiJson()` 输出读取模型时不会包含该字段。
+- **多行文本归一化**：`<audio>` 正文由 `contentTextWithBreaks(audio, true)` 解析，支持源码多行文本与显式 `<br>`；每行首尾排版空白会被去除，首尾空行被裁剪，规范化输出 `renderXml()` 会把每个 `\n` 渲染为 `<br></br>`。
+- **禁止富文本表情与注释**：`<audio>` 内不支持富文本样式、`<emoji>` 或 `<annotation>`，出现 `<emoji>` 或 `<annotation>` 会直接抛错。
+
+## 另见
+
+- [章节与通用选项卡](../chapters-and-tabs/)
+- [编写章节与选项卡](../../guides/chapters-and-tabs/)
+- [章节模式、图片与多媒体错误](../../errors/chapter-and-media/)
+- [`submit-json`（`SubmitRoot`）](../../glossary/submit-json/)

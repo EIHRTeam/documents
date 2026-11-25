@@ -7,6 +7,9 @@ import { labels } from "@/config/messages";
 import { docsHref, locales, type Locale } from "@/config/site";
 import { canonicalDocsPath, contentLocale, source } from "@/lib/source";
 
+import { TryIt } from "@/components/playground/Playground";
+
+import { Callout } from "./Callout";
 import { CodeBlock } from "./CodeBlock";
 import { Mermaid } from "./Mermaid";
 
@@ -45,7 +48,9 @@ export function DocBody({
     };
 
   const components: MDXComponents = {
+    Callout,
     Mermaid,
+    TryIt,
     a({ href, id, ...props }) {
       if (!href || href.startsWith("#")) return <a href={href} id={id} {...props} />;
       const resolved = source.resolveHref(href, page);

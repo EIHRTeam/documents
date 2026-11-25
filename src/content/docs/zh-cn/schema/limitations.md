@@ -1,6 +1,8 @@
 ---
 title: Schema 的校验范围
 description: 了解 XSD 1.0 的结构校验、转换器补充校验，以及两者接受的 XML 写法有何差异。
+order: 2
+pageType: reference
 ---
 
 XSD 检查 XML 的元素、属性和嵌套结构。转换为 Wiki JSON 时，`@eihrteam/xml` 还会检查依赖章节模式、元素位置或字段内容的规则。编辑完条目后，可以先用 XSD 检查结构，再运行转换器确认条目能否转换。

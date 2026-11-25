@@ -1,0 +1,106 @@
+---
+title: <pron> 注音元素
+description: 行内注音元素 <pron> 的语法格式、纯文本约束与 JSON 映射规范。
+order: 10
+pageType: element
+elements:
+  - pron
+---
+
+`<pron>` 元素用于在森空岛 Wiki 条目正文中表示带上方注音（Ruby / 注音标示）的文本片段。与普通文字不同，`<pron>` 内部是纯文本注音串，不支持再叠加加粗、斜体、颜色或表情等其他行内样式。
+
+## 本页内容
+
+本页说明 `<pron>` 元素的用法、注音分隔惯例、跨行拆分行为与限制。
+
+## 试一试
+
+展开交互编辑器，修改 `<pron>` 中的字词与注音文本，观察生成的 `pronunciation` 行内对象。
+
+<TryIt
+  title="<pron> 注音元素示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>70</itemId>
+    <metainfo>
+        <name>注音示例</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description>
+        <pron>后|Hou|会|Hui|有|You|期|Qi|</pron>
+        <pron>终末地|Endfield|</pron>
+    </description>
+</sklandDocument>`}
+/>
+
+## 属性
+
+`<pron>` 不定义任何属性。
+
+## 示例
+
+以下示例展示单字与整句注音写法，以及不支持嵌套元素的反例。
+
+### 单字注音与整句注音
+
+在森空岛 Wiki 的既有条目中，`<pron>` 正文通常采用竖线 `|` 交替分隔原文与注音文本（例如 `原文|注音|`）。转换器将正文原样透传至 `pronunciation.content`，不校验竖线配对格式。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>71</itemId>
+    <metainfo>
+        <name>注音惯例</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description>
+        逐字注音：<pron>后|Hou|会|Hui|有|You|期|Qi|</pron>
+        整句注音：<pron>我是谁？|Who Am I?|</pron>
+    </description>
+</sklandDocument>
+```
+
+每条 `<pron>` 会映射为 `{ kind: "pronunciation", pronunciation: { content: "..." } }`。
+
+### 在 `<pron>` 中嵌套 `<emoji>` 或 `<annotation>`（错误写法）
+
+`<pron>` 属于纯文本容器，不允许嵌入 `<emoji>` 或 `<annotation>`。
+
+```xml invalid
+<sklandDocument>
+    <itemId>72</itemId>
+    <metainfo>
+        <name>注音含非法元素</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description><pron>注音<emoji id="emoji_sns_emoiji_001"/></pron></description>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Unsupported <emoji> inside text-only <pron>.`。移除 `<emoji>` 即可修复。
+
+## 技术摘要
+
+| 项目 | 说明 |
+| --- | --- |
+| 内容类别 | 行内注音元素 |
+| 允许的内容 | 纯文本与 `<br>`（不支持样式、`<emoji>` 或 `<annotation>`） |
+| 允许的父元素 | 支持行内富文本的容器（`<description>`、通用 `<chapter>`、`<tab>`、`<h1>`–`<h3>`、`<align>`、`<quote>`、`<li>`、`<td>`、`<th>`、`<imgIntro>` 的 `<description>`、`<annotation>` 的 `<title>` 与 `<content>`） |
+| 是否可为空 | 是（空注音不会阻止转换，但空段落会被规范化裁剪） |
+| 对应 JSON 结构 | `{ kind: "pronunciation", pronunciation: { content: string } }` |
+
+## 实现说明
+
+- **注音字符串透传**：转换器使用 `contentTextWithBreaks(element)` 提取文本，普通连续空白会折叠为单个空格并裁剪首尾空白，不对 `|` 分隔规则执行业务校验。
+- **跨行拆分**：如果在 `<pron>` 内使用 `<br/>`，段落规范化会按换行将其拆分为多个独立段落，每个段落各自保留对应的 `pronunciation` 行内对象。
+- **样式隔离**：即便将 `<pron>` 写在 `<b>` 或 `<color>` 内部，Wiki JSON 的 `pronunciation` 对象也没有样式字段，外层文字样式不会应用到 `<pron>` 上。
+
+## 另见
+
+- [文本样式与颜色](../inline-styles-and-color/)
+- [链接、条目引用与表情](../inline-references/)
+- [行内元素与颜色对照](../../mapping/inlines-and-colors/)
+- [行内样式、颜色、表情与注释错误](../../errors/inline-and-annotation/)

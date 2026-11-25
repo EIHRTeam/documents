@@ -1,0 +1,165 @@
+---
+title: 文本样式与颜色
+description: 行内样式元素 <b>、<i>、<u>、<s>、颜色元素 <color> 与换行元素 <br> 的完整规范与 20 色表。
+order: 8
+pageType: element
+elements:
+  - b
+  - i
+  - u
+  - s
+  - color
+  - br
+---
+
+森空岛 Wiki XML 提供五个行内文本样式容器（`<b>`、`<i>`、`<u>`、`<s>`、`<color>`）和一个显式换行元素（`<br>`）。样式容器可以任意互相嵌套组合，并允许包裹其他行内元素；`<color>` 仅接受源码内置的 20 个语义色值。
+
+## 本页内容
+
+本页涵盖以下六个行内元素：
+
+- **`<b>`**：粗体文本（对应 JSON `bold: true`）。
+- **`<i>`**：斜体文本（对应 JSON `italic: true`）。
+- **`<u>`**：下划线文本（对应 JSON `underline: true`）。
+- **`<s>`**：删除线文本（对应 JSON `strikeThrough: true`）。
+- **`<color>`**：为内部文本设置 20 种预设语义色之一，必填 `value` 属性。
+- **`<br>`**：显式换行标记，必须为空元素，在普通段落中拆分为新段落块，在字符串字段和对话中保留显式换行。
+
+## 试一试
+
+展开交互编辑器，组合修改 `<b>`、`<i>`、`<u>`、`<s>` 与 `<color value="...">`，观察合并后的 `inlineElements` 数组。
+
+<TryIt
+  title="文本样式与颜色示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>50</itemId>
+    <metainfo>
+        <name>文本样式示例</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description>
+        <b>粗体</b>、<i>斜体</i>、<u>下划线</u>、<s>删除线</s>，以及<b><i><color value="r_5">五星金色粗斜体</color></i></b>。
+    </description>
+</sklandDocument>`}
+/>
+
+## 属性
+
+仅 `<color>` 拥有属性；`<b>`、`<i>`、`<u>`、`<s>` 与 `<br>` 不定义属性。
+
+| 元素 | 属性 | 必填 | 取值与校验 | 说明 |
+| --- | --- | --- | --- | --- |
+| `<color>` | `value` | 是 | 20 个预设色值（严格校验） | 指定文本颜色，未在白名单内的值会抛出转换错误 |
+
+转换器在 `src/colors.ts` 中维护了三组共 20 个受校验色值——灰度色（`s_*`）、稀有度色（`r_*`）与功能色（`f_*`）：
+
+| 分类 | XML `value` | 对应 Wiki JSON `color` | 常见语义 |
+| --- | --- | --- | --- |
+| 灰度（Scale） | `s_1` | `light_text_primary` | 主文本色（默认文本色） |
+| 灰度（Scale） | `s_2` | `light_text_secondary` | 次级文本色 |
+| 灰度（Scale） | `s_3` | `light_text_tertiary` | 三级灰文本色 |
+| 灰度（Scale） | `s_4` | `light_text_quaternary` | 四级浅灰文本色 |
+| 稀有度（Rank） | `r_1` | `light_rank_gray` | 1 星 / 灰阶 |
+| 稀有度（Rank） | `r_2` | `light_rank_green` | 2 星 / 绿阶 |
+| 稀有度（Rank） | `r_3` | `light_rank_blue` | 3 星 / 蓝阶 |
+| 稀有度（Rank） | `r_4` | `light_rank_purple` | 4 星 / 紫阶 |
+| 稀有度（Rank） | `r_5` | `light_rank_yellow` | 5 星 / 黄阶 |
+| 稀有度（Rank） | `r_6` | `light_rank_orange` | 6 星 / 橙阶 |
+| 功能色（Function） | `f_orange` | `light_function_orange` | 功能橙 |
+| 功能色（Function） | `f_turquoise` | `light_function_turquoise` | 功能青绿 |
+| 功能色（Function） | `f_green` | `light_function_green` | 功能绿 |
+| 功能色（Function） | `f_sandstone` | `light_function_sandstone` | 功能砂岩 |
+| 功能色（Function） | `f_yellow` | `light_function_yellow` | 功能黄 |
+| 功能色（Function） | `f_red` | `light_function_red` | 功能红 |
+| 功能色（Function） | `f_blue` | `light_function_blue` | 功能蓝 |
+| 功能色（Function） | `f_brown` | `light_function_brown` | 功能棕 |
+| 功能色（Function） | `f_violet` | `light_function_violet` | 功能紫罗兰 |
+| 功能色（Function） | `f_blueness` | `light_function_blueness` | 功能靛蓝 |
+
+## 示例
+
+以下示例展示样式嵌套、`<br>` 拆段行为，以及两类常见反例。
+
+### 组合样式与显式 `<br/>` 拆段
+
+样式元素可自由嵌套；在样式元素内部使用 `<br/>` 会将内容拆分成多个保留原有样式的独立段落块。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>51</itemId>
+    <metainfo>
+        <name>样式组合与换行</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description>
+        <b><i><u><s><color value="f_red">全部样式叠加</color></s></u></i></b>
+        <b>第一行粗体<br/>第二行仍保持粗体</b>
+    </description>
+</sklandDocument>
+```
+
+在规范化 XML 输出中，样式元素的嵌套顺序固定由外到内为 `<b>` → `<i>` → `<s>` → `<u>` → `<color>`，且普通段落里的 `<br/>` 拆段后会渲染为实际换行而非保留 `<br></br>`。
+
+### 使用未定义的颜色值（错误写法）
+
+`<color>` 的 `value` 必须严格匹配 20 个预设名称，不支持十六进制色号或任意颜色名。
+
+```xml invalid
+<sklandDocument>
+    <itemId>52</itemId>
+    <metainfo>
+        <name>非法颜色值</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description><color value="#ff0000">红色文字</color></description>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Unsupported XML color '#ff0000'.`。将其改为 `<color value="f_red">红色文字</color>` 即可修复。
+
+### 在 `<br>` 内放入文本或子元素（错误写法）
+
+`<br>` 必须是空元素（`<br/>` 或 `<br></br>`），不能包含任何非空白文本或子元素。
+
+```xml invalid
+<sklandDocument>
+    <itemId>53</itemId>
+    <metainfo>
+        <name>非空换行元素</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description>第一行<br>多余文本</br>第二行</description>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: <br> must not contain content.`。删除 `<br>` 内部的文本即可通过转换。
+
+## 技术摘要
+
+| 项目 | `<b>`、`<i>`、`<u>`、`<s>` | `<color>` | `<br>` |
+| --- | --- | --- | --- |
+| 内容类别 | 行内样式容器 | 行内样式容器 | 行内换行标记 |
+| 允许的内容 | 文本与其他行内元素 | 文本与其他行内元素 | 空（仅允许纯空白文本节点） |
+| 允许的父元素 | 任意支持行内富文本的容器 | 任意支持行内富文本的容器 | 段落、标题、对齐、`<audio>`、`<cell>`、`<img>` 的 `<description>`、`<text>`、`<pron>`、`<a>` |
+| 是否可为空 | 是（空运行会被归一化移除） | 是 | 必须为空 |
+| 对应 JSON 结构 | `text` 行内项的 `bold`/`italic`/`underline`/`strikeThrough` | `text` 行内项的 `color` | 拆分为独立 `text` 段落块或字符串中的 `\n` |
+
+## 实现说明
+
+- **内层颜色覆盖外层**：当 `<color>` 互相嵌套时，内层 `<color>` 的 `value` 会覆盖外层色值，其余布尔样式（粗体、斜体、下划线、删除线）持续累加。
+- **`s_1`（`light_text_primary`）的输出优化**：从 Wiki JSON 转为 XML 时，如果同一段落的 `inlineElements` 中未显式出现 `light_text_secondary`、`light_text_tertiary` 或 `light_text_quaternary`，则默认主色 `light_text_primary` 会被省略，不包裹 `<color value="s_1">`；如果同段中出现了其他灰度色，则会显式保留 `<color value="s_1">` 以区分层级。
+- **空白折叠**：`<b>`、`<i>`、`<u>`、`<s>`、`<color>` 内部的连续空白与源码换行会折叠为单个空格；如果子级包含 `<emoji>` 或 `<annotation>`，会保留相邻文字之间必要的单个边界空格。
+- **非样式行内元素不继承样式**：将 `<a>`、`<pron>`、`<entry>` 或 `<emoji>` 写在 `<b>` 内时，解析器不会把粗体等标志写入这些非 `text` 行内类型，因为 Wiki JSON 数据结构只在 `kind: "text"` 上承载文本样式字段。
+
+## 另见
+
+- [链接、条目引用与表情](../inline-references/)
+- [行内元素与颜色对照](../../mapping/inlines-and-colors/)
+- [行内样式、颜色、表情与注释错误](../../errors/inline-and-annotation/)
+- [XML 元素概览](../overview/)

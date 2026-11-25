@@ -1,0 +1,177 @@
+---
+title: 标题、对齐、引用与列表
+description: 块级文本元素 <h1>、<h2>、<h3>、<align>、<quote>、<ul>、<ol> 和 <li> 的完整规范。
+order: 12
+pageType: element
+elements:
+  - h1
+  - h2
+  - h3
+  - align
+  - quote
+  - ul
+  - ol
+  - li
+---
+
+森空岛 Wiki XML 的正文块级文本包含三级标题（`<h1>`、`<h2>`、`<h3>`）、显式对齐段落（`<align>`）、引用容器（`<quote>`）以及无序和有序列表（`<ul>`、`<ol>`、`<li>`）。不包裹在任何块级元素中的纯文本或行内元素行，会自动成为左对齐的普通正文段落。
+
+## 本页内容
+
+本页涵盖以下八个块级文本元素：
+
+- **`<h1>`、`<h2>`、`<h3>`**：一至三级标题段落，默认左对齐，内部支持行内富文本。
+- **`<align>`**：带对齐方式的正文段落，通过 `value` 属性指定对齐方向。
+- **`<quote>`**：引用块容器，内部可包含段落、标题、列表、图片、表格等混合块级内容。
+- **`<ul>`、`<ol>`**：无序列表与有序列表容器。
+- **`<li>`**：列表项容器，支持单行文本、多段落以及嵌套子列表。
+
+## 试一试
+
+展开交互编辑器，尝试调整标题级别、修改 `<align>` 的 `value` 或增删嵌套列表项，查看输出的 `blockMap` 结构。
+
+<TryIt
+  title="标题、对齐、引用与列表示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>90</itemId>
+    <metainfo>
+        <name>文本块示例</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description>
+        <h1>一级标题</h1>
+        <h2>二级标题</h2>
+        <align value="center">居中显示的段落</align>
+        <quote>
+            第一行引用内容
+            第二行引用内容
+        </quote>
+        <ul>
+            <li>第一条</li>
+            <li>
+                第二条
+                <ol>
+                    <li>有序子项一</li>
+                    <li>有序子项二</li>
+                </ol>
+            </li>
+        </ul>
+    </description>
+</sklandDocument>`}
+/>
+
+## 属性
+
+本页仅 `<align>` 定义了属性，其余元素均无属性。
+
+| 元素 | 属性 | 必填 | 取值与处理 | 说明 |
+| --- | --- | --- | --- | --- |
+| `<align>` | `value` | 否 | 常见 `left`、`center`、`right`；透传（已观察到，待确认） | 段落对齐方式，省略时默认为 `"left"` |
+
+## 示例
+
+以下示例展示现代嵌套列表与历史同级子列表写法、引用块空内容裁剪以及常见列表错误。
+
+### 嵌套列表的两种合法写法
+
+推荐将嵌套的 `<ul>` 或 `<ol>` 写在所属 `<li>` 内部。为兼容历史样本，转换器也接受把嵌套列表紧跟在对应 `<li>` 后面作为同级兄弟元素；规范化输出 `renderXml()` 始终将其渲染在 `<li>` 内部。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>91</itemId>
+    <metainfo>
+        <name>嵌套列表示例</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description>
+        <ul>
+            <li>推荐写法：子列表在 li 内部
+                <ol>
+                    <li>步骤一</li>
+                    <li>步骤二</li>
+                </ol>
+            </li>
+            <li>兼容写法：子列表跟在 li 之后</li>
+            <ul>
+                <li>历史同级子项</li>
+            </ul>
+        </ul>
+    </description>
+</sklandDocument>
+```
+
+两种写法都会生成相同的 `ListBlock` 结构，嵌套列表归属于它所属或紧邻前一个 `<li>` 的 `blocks`。
+
+### 在列表容器内直接写文本（错误写法）
+
+`<ul>` 和 `<ol>` 内不能直接放非空白文本，所有内容都必须放在 `<li>` 内。
+
+```xml invalid
+<sklandDocument>
+    <itemId>92</itemId>
+    <metainfo>
+        <name>列表直接文本</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description>
+        <ul>
+            直接写在列表里的文字
+            <li>正常项</li>
+        </ul>
+    </description>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Unexpected text directly inside a list container.`。将文本包进 `<li>` 元素即可修复。
+
+### 嵌套列表未跟在任何 `<li>` 之后（错误写法）
+
+采用同级子列表写法时，嵌套的 `<ul>` 或 `<ol>` 前面必须已有至少一个 `<li>`。
+
+```xml invalid
+<sklandDocument>
+    <itemId>93</itemId>
+    <metainfo>
+        <name>悬空子列表</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description>
+        <ul>
+            <ol>
+                <li>缺少父列表项</li>
+            </ol>
+        </ul>
+    </description>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Nested list must follow a list item.`。先写一个 `<li>` 再嵌套子列表即可通过校验。
+
+## 技术摘要
+
+| 项目 | `<h1>` / `<h2>` / `<h3>` | `<align>` | `<quote>` | `<ul>` / `<ol>` / `<li>` |
+| --- | --- | --- | --- | --- |
+| 内容类别 | 块级标题 | 块级对齐段落 | 块级引用容器 | 块级列表与列表项 |
+| 允许的内容 | 行内元素与文本 | 行内元素与文本 | 混合块级内容 | `<ul>`/`<ol>` 含 `<li>`（及跟在 `<li>` 后的子列表）；`<li>` 含混合块级内容 |
+| 允许的父元素 | 混合块容器 | 混合块容器 | 混合块容器 | `<ul>`/`<ol>` 在混合块容器或列表中；`<li>` 仅在 `<ul>`/`<ol>` 中 |
+| 是否可为空 | 是 | 是（空非左对齐段落在渲染 XML 时被省略） | 空引用块会被规范化移除 | 空列表会被规范化移除；空 `<li>` 生成单个空正文块 |
+| 对应 JSON 结构 | `kind: "text"`, `text.kind: "heading1"|"heading2"|"heading3"` | `kind: "text"`, `text.kind: "body"`, `align` | `kind: "quote"`, `quote.childIds` | `kind: "list"`, `list.kind: "unordered"|"ordered"`, `itemIds`/`itemMap` |
+
+## 实现说明
+
+- **左对齐段落无包裹元素**：普通正文（`kind: "body"` 且 `align: "left"`）在规范化 XML 中不输出 `<align value="left">`，直接以裸行文本输出；仅当 `align !== "left"` 时才输出 `<align value="...">`。
+- **标题与对齐内的换行**：`<h1>`、`<h2>`、`<h3>` 与 `<align>` 内部使用 `parseInlineContainer` 解析，普通换行折叠为空格；若内部写了 `<br/>`，规范化阶段会拆分成多个保持相同 `kind` 与 `align` 的独立段落块，中间空行变为左对齐空正文块。
+- **空容器裁剪**：`normalizeBlocks()` 会自动丢弃没有任何有效子块的 `<quote>` 以及没有任何有效项的 `<ul>`/`<ol>`。但空的 `<li></li>` 会保留一个空段落块，防止列表项意外消失。
+
+## 另见
+
+- [文本样式与颜色](../inline-styles-and-color/)
+- [列表与复杂表格错误](../../errors/list-and-table/)
+- [章节与块级元素对照](../../mapping/chapters-and-blocks/)
+- [XML 元素概览](../overview/)

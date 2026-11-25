@@ -1,0 +1,144 @@
+---
+title: <sklandDocument> 与顶层元信息
+description: 文档根元素 <sklandDocument> 以及顶层子元素 <itemId>、<commitMsg> 和 <publicMeta> 的规范。
+order: 2
+pageType: element
+elements:
+  - sklandDocument
+  - itemId
+  - commitMsg
+  - publicMeta
+---
+
+`<sklandDocument>` 是森空岛 Wiki XML 文档的唯一根元素。它包裹整个条目的标识符、基础元信息、提交说明、透传元数据、简介正文以及全部章节组。
+
+## 本页内容
+
+本页涵盖位于文档最顶层的四个元素：
+
+- **`<sklandDocument>`**：文档根元素，无 XML 命名空间（关联 XSD 时可声明 `xmlns:xsi` 与 `xsi:noNamespaceSchemaLocation`）。
+- **`<itemId>`**：必填元素，声明当前条目的 [`itemId`](../../glossary/item-id/)。
+- **`<commitMsg>`**：可选元素，保存 `item/update` 提交体中的修改说明。
+- **`<publicMeta>`**：可选元素，以 JSON 对象文本形式保存 [`publicMeta`](../../glossary/public-meta/) 透传元数据。
+
+## 试一试
+
+展开交互编辑器，修改 `<itemId>` 或 `<commitMsg>` 的内容，查看转换后的 Wiki JSON 输出。
+
+<TryIt
+  title="<sklandDocument> 顶层元信息示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>1001</itemId>
+    <commitMsg>补充基础描述</commitMsg>
+    <publicMeta>{"item":{"lang":"zh-cn","status":1}}</publicMeta>
+    <metainfo>
+        <name>示例干员</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description>条目简介正文。</description>
+</sklandDocument>`}
+/>
+
+## 属性
+
+本页四个顶层元素均不定义转换器专用属性。在 `<sklandDocument>` 上可以按需添加 XSD 校验所需的 `xmlns:xsi` 与 `xsi:noNamespaceSchemaLocation` 属性，转换器会直接忽略它们。
+
+| 元素 | 属性 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `<sklandDocument>` | `xmlns:xsi` | 否 | 仅用于编辑器或 `xmllint` 关联 XSD Schema，转换器不读取 |
+| `<sklandDocument>` | `xsi:noNamespaceSchemaLocation` | 否 | 指向本地 `skland-wiki-v1.xsd` 的相对路径 |
+| `<itemId>` | 无 | — | 仅接受文本内容 |
+| `<commitMsg>` | 无 | — | 仅接受文本内容 |
+| `<publicMeta>` | 无 | — | 仅接受空文本或 JSON 对象字符串 |
+
+## 示例
+
+以下示例展示顶层元素的合法写法、规范化行为以及常见错误。
+
+### 带提交说明与透传元数据的完整文档
+
+在 `<sklandDocument>` 内包含 `<itemId>`、`<commitMsg>` 和 `<publicMeta>`。`<publicMeta>` 支持包含 `infoRoot`、`item`、`brief`、`documentExtraInfo` 四个分区的对象，也兼容直接写扁平的条目字段对象。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>1272</itemId>
+    <commitMsg>更新条目属性</commitMsg>
+    <publicMeta>{"infoRoot":{"code":0},"item":{"lang":"zh-cn","tagIds":["101"]},"brief":{},"documentExtraInfo":{}}</publicMeta>
+    <metainfo>
+        <name>示例条目</name>
+        <cover showInDetail="true">https://example.com/cover.png</cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description>条目正文描述。</description>
+</sklandDocument>
+```
+
+渲染为 Wiki JSON 时，`item.lang` 与 `item.tagIds` 会还原到 `item` 顶层；传入 `{ wrapInfoRoot: true }` 时，`infoRoot.code` 会还原到外层信封对象。渲染为 `submit-json` 时，`<commitMsg>` 会输出到顶层 `commitMsg` 字段。
+
+### 缺少必填的 `<itemId>`
+
+根元素下遗漏 `<itemId>` 会导致转换失败。
+
+```xml invalid
+<sklandDocument>
+    <metainfo>
+        <name>缺少编号的条目</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Expected <itemId> inside <sklandDocument>.`。补充 `<itemId>1</itemId>` 即可修复。
+
+### `<publicMeta>` 传入 JSON 数组而非对象
+
+`<publicMeta>` 的非空文本必须是 JSON 对象，不能是数组、字符串或数字。
+
+```xml invalid
+<sklandDocument>
+    <itemId>1</itemId>
+    <publicMeta>["not", "an", "object"]</publicMeta>
+    <metainfo>
+        <name>非法元数据</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: <publicMeta> must contain a JSON object.`。将其改为空元素 `<publicMeta/>` 或合法 JSON 对象 `{"item":{}}` 即可通过。
+
+## 技术摘要
+
+| 项目 | `<sklandDocument>` | `<itemId>` | `<commitMsg>` | `<publicMeta>` |
+| --- | --- | --- | --- | --- |
+| 内容类别 | 文档根元素 | 顶层元信息 | 顶层元信息 | 顶层元信息 |
+| 允许的内容 | `<itemId>`、`<commitMsg>`、`<publicMeta>`、`<metainfo>`、`<description>`、`<chapters>` | 纯文本 | 纯文本 | 空文本或 JSON 对象文本 |
+| 允许的父元素 | 无（根节点） | `<sklandDocument>` | `<sklandDocument>` | `<sklandDocument>` |
+| 是否可为空 | 否（必须包含 `<itemId>`、`<metainfo>`、`<description>`） | 语义上应非空（源码允许空字符串） | 是 | 是 |
+| 对应 JSON 结构 | `InfoItem` / `InfoRoot` / `SubmitRoot` | `item.itemId` | `SubmitRoot.commitMsg` | `infoRootMeta`、`item` 额外字段、`brief` 额外字段、`document.extraInfo` |
+
+## 实现说明
+
+- **子元素顺序**：解析 XML 时，转换器按标签名查找 `<sklandDocument>` 的直接子元素，不强制子元素书写顺序；但 `renderXml()` 规范化输出时始终按 `<itemId>` → `<commitMsg>`（若存在）→ `<publicMeta>`（若非空）→ `<metainfo>` → `<description>` → `<chapters>` 顺序输出。
+- **空白处理**：`<itemId>` 会对文本做连续空白折叠与首尾裁剪；`<commitMsg>` 保留原始文本内容，不裁剪首尾空格。
+- **`<publicMeta>` 清洗与兼容**：解析 `<publicMeta>` 时，若顶层没有 `item` 键，转换器会将整个对象视为 `item` 元数据并自动剔除内嵌的 `commitMsg` 字段。渲染为 JSON 时还会剔除 `brief` 中的 `disableCoverShowInDetail`，并用 `<metainfo>` 中的 `<name>` 覆盖 `publicMeta.name`。
+- **已知差异**：往返转换时，`<publicMeta>` 内嵌 JSON 的键顺序可能随运行时对象构造顺序变化，因此仅保证[语义等价](../../glossary/semantic-equivalence/)，不保证字节完全一致。
+
+<Callout type="info" title="空 <publicMeta> 不会被重新输出">
+如果 `<publicMeta>` 内部四个分区都为空对象，`renderXml()` 规范化输出时会省略整个 `<publicMeta>` 元素。
+</Callout>
+
+## 另见
+
+- [`<metainfo>` 与 `<description>`](../metainfo/)
+- [条目元信息与 `<publicMeta>` 对照](../../mapping/metainfo-and-public-meta/)
+- [XML 语法与文档结构错误](../../errors/xml-syntax-and-structure/)
+- [`itemId`](../../glossary/item-id/)
+- [`publicMeta`](../../glossary/public-meta/)

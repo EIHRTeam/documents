@@ -1,0 +1,190 @@
+---
+title: 章节与通用选项卡
+description: 章节组 <chapters>、章节容器 <chapter>、通用选项卡 <tab> 以及图片展示 <imgIntro> 的规范。
+order: 4
+pageType: element
+elements:
+  - chapters
+  - chapter
+  - tab
+  - imgIntro
+---
+
+条目正文的主体由一个或多个[章节组（`<chapters>`）](../../glossary/chapter-group/)构成，每个章节组内包含若干[章节（`<chapter>`）](../../glossary/chapter/)。未设置 `table="true"`、`audio="true"` 或 `dialog="true"` 的章节属于通用章节，可以直接编写混合块级正文，也可以通过多个[选项卡（`<tab>`）](../../glossary/tab/)分组组织内容并附加 `<imgIntro>` 图片展示卡片。
+
+## 本页内容
+
+本页涵盖以下四个核心结构元素：
+
+- **`<chapters>`**：章节组容器，必须携带 `name` 属性，内部放置零个或多个 `<chapter>`。
+- **`<chapter>`**：单个章节组件，必须携带 `name` 属性，并可选 `size` 及三种专用模式开关。
+- **`<tab>`**：通用章节内的选项卡面板，支持 `name` 和 `icon` 属性，内部可含 `<imgIntro>` 与混合块级内容。
+- **`<imgIntro>`**：选项卡内的图片展示卡，必须包含 `<name>`、`<type>`、`<imgUrl>` 与 `<description>` 四个子元素。
+
+## 试一试
+
+展开交互编辑器，尝试在 `<chapter>` 中增加新的 `<tab>`，或修改 `<imgIntro>` 中的富文本 `<description>`。
+
+<TryIt
+  title="通用章节与选项卡示例"
+  initialInput={`<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>10</itemId>
+    <metainfo>
+        <name>章节示例</name>
+        <cover showInDetail="false"></cover>
+        <subTypes></subTypes>
+    </metainfo>
+    <description>条目简介。</description>
+    <chapters name="详细资料">
+        <chapter size="large" name="直接正文">
+            这里是不带选项卡的通用章节正文。
+        </chapter>
+        <chapter size="small" name="立绘展示">
+            <tab name="初始" icon="https://example.com/icon-1.png">
+                <imgIntro>
+                    <name>默认外观</name>
+                    <type>立绘</type>
+                    <imgUrl>https://example.com/art-1.png</imgUrl>
+                    <description>初始解锁。<br/>包含<b>富文本</b>说明。</description>
+                </imgIntro>
+                选项卡附带的正文段落。
+            </tab>
+        </chapter>
+    </chapters>
+</sklandDocument>`}
+/>
+
+## 属性
+
+下表列出 `<chapters>`、`<chapter>` 与 `<tab>` 的全部属性。`<imgIntro>` 及其四个子元素不接受属性。
+
+| 元素 | 属性 | 必填 | 取值与处理 | 说明 |
+| --- | --- | --- | --- | --- |
+| `<chapters>` | `name` | 是 | 任意字符串（可为空串） | 章节组标题。缺少此属性会抛错 |
+| `<chapter>` | `name` | 是 | 任意字符串（可为空串） | 章节标题。缺少此属性会抛错 |
+| `<chapter>` | `size` | 否 | 常见 `large`、`middle`、`small`，另见 `2x3`；透传（已观察到，待确认） | 章节尺寸，默认空串。影响省略 `widths` 时复杂表格默认列宽计算 |
+| `<chapter>` | `table` | 否 | `true` 时启用简单表格模式 | 详见[简单表格章节](../simple-table-chapter/) |
+| `<chapter>` | `audio` | 否 | `true` 时启用音频模式 | 详见[音频章节](../audio-chapter/) |
+| `<chapter>` | `dialog` | 否 | `true` 时启用对话模式 | 详见[对话章节](../dialog-chapter/) |
+| `<tab>` | `name` | 否 | 任意字符串 | 选项卡文字标题，省略时模型中为 `null`（渲染 JSON 时输出空串） |
+| `<tab>` | `icon` | 否 | 图片 URL 或空串 | 选项卡图标地址，省略时模型中为 `null`（渲染 JSON 时输出空串） |
+
+## 示例
+
+以下示例展示多选项卡结构、`<imgIntro>` 富文本换行以及常见错误。
+
+### 带图标与图片展示的多选项卡章节
+
+同一个通用 `<chapter>` 可以包含多个 `<tab>`，每个 `<tab>` 既可以只有正文，也可以同时包含 `<imgIntro>` 和正文。
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<sklandDocument>
+    <itemId>12</itemId>
+    <metainfo>
+        <name>多选项卡示例</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+    <chapters name="装扮">
+        <chapter size="large" name="外观切换">
+            <tab name="阶段一">
+                第一阶段基础说明。
+            </tab>
+            <tab name="阶段二" icon="https://example.com/tab2.png">
+                <imgIntro>
+                    <name>精英化外观</name>
+                    <type>立绘</type>
+                    <imgUrl>https://example.com/art2.png</imgUrl>
+                    <description>
+                        解锁条件：<color value="f_yellow">完成主线任务</color>
+                        附带专属特效。
+                    </description>
+                </imgIntro>
+                第二阶段正文补充。
+            </tab>
+        </chapter>
+    </chapters>
+</sklandDocument>
+```
+
+`<imgIntro>` 内的 `<description>` 支持行内富文本元素，并会将换行拆分为 JSON 中的多个段落块。
+
+### `<chapter>` 缺少 `name` 属性
+
+每个 `<chapter>`（哪怕标题为空字符串）都必须显式写明 `name` 属性。
+
+```xml invalid
+<sklandDocument>
+    <itemId>1</itemId>
+    <metainfo>
+        <name>缺少章节名</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+    <chapters name="基础信息">
+        <chapter size="large">
+            正文内容。
+        </chapter>
+    </chapters>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Each <chapter> element must have a name attribute.`。添加 `name="概述"`（或空标题 `name=""`）即可修复。
+
+### `<imgIntro>` 缺少必填子元素 `<imgUrl>`
+
+`<imgIntro>` 必须同时包含 `<name>`、`<type>`、`<imgUrl>` 和 `<description>` 四个子元素。
+
+```xml invalid
+<sklandDocument>
+    <itemId>1</itemId>
+    <metainfo>
+        <name>不完整的图片展示</name>
+        <cover/>
+        <subTypes/>
+    </metainfo>
+    <description/>
+    <chapters name="展示">
+        <chapter size="small" name="图集">
+            <tab name="一">
+                <imgIntro>
+                    <name>展示图</name>
+                    <type>立绘</type>
+                    <description>缺少图片地址</description>
+                </imgIntro>
+            </tab>
+        </chapter>
+    </chapters>
+</sklandDocument>
+```
+
+转换器抛出 `XmlWikiConversionError: Expected <imgUrl> inside <imgIntro>.`。补全 `<imgUrl>https://example.com/art.png</imgUrl>` 后即可通过转换。
+
+## 技术摘要
+
+| 项目 | `<chapters>` | `<chapter>`（通用） | `<tab>`（通用） | `<imgIntro>` |
+| --- | --- | --- | --- | --- |
+| 内容类别 | 顶层章节组 | 章节组件 | 选项卡容器 | 选项卡图片展示卡 |
+| 允许的内容 | 零个或多个 `<chapter>` | 混合块级内容，或一个或多个 `<tab>` | 可选 `<imgIntro>` 及混合块级内容 | `<name>`、`<type>`、`<imgUrl>`、`<description>` |
+| 允许的父元素 | `<sklandDocument>` | `<chapters>` | 通用 `<chapter>` | 通用 `<tab>` |
+| 是否可为空 | 是 | 是 | 是 | 否（四个子元素均必填） |
+| 对应 JSON 结构 | `document.chapterGroup[*]` | `chapterGroup[*].widgets[*]` + `widgetCommonMap[id]`（`type: "common"`） | `tabList[*]` + `tabDataMap[tabId]` | `tabDataMap[tabId].intro` |
+
+## 实现说明
+
+- **模式判定优先级**：源码解析 `<chapter>` 时按 `dialog="true"` → `table="true"` → `audio="true"` → 通用章节依次判定。若同时设置 `dialog="true"` 与 `table="true"` 或 `audio="true"`，转换器会立即报错禁止混用；若未设 `dialog="true"` 而同时设 `table="true"` 和 `audio="true"`，源码会优先按简单表格处理，但建议同一章节只启用一种模式。
+- **选项卡与直接正文互斥**：通用 `<chapter>` 只要包含至少一个直接子元素 `<tab>`，转换器就会进入选项卡模式，忽略 `<chapter>` 直接文本和其他非 `<tab>` 子元素。
+- **`size="2x3"` 边界值**：在公开条目边界用例中曾观察到 `size="2x3"`，转换器会将其原样透传；但如果该章节内包含省略 `widths` 的复杂表格，仅 `large`（1160）、`middle`（754.7）和 `small`（349.3）支持自动推导默认列宽。
+- **`<imgIntro>` 的 `<description>`**：源码调用 `parseInlineContainer(..., { preserveNewlines: true })`，保留文本换行并支持行内格式（粗体、颜色、表情、注释等），输出 JSON 时按换行拆成多条段落块存入 `documentMap`。
+
+## 另见
+
+- [简单表格章节](../simple-table-chapter/)
+- [音频章节](../audio-chapter/)
+- [对话章节](../dialog-chapter/)
+- [编写章节与选项卡](../../guides/chapters-and-tabs/)
+- [章节与块级元素对照](../../mapping/chapters-and-blocks/)

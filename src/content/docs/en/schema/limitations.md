@@ -1,6 +1,8 @@
 ---
 title: Schema validation scope
 description: Learn what XSD 1.0 validates, what the converter checks, and which XML structures each accepts.
+order: 2
+pageType: reference
 ---
 
 The XSD checks XML elements, attributes, and nesting. When converting to Wiki JSON, `@eihrteam/xml` also checks rules that depend on the chapter mode, element placement, or field contents. After editing an entry, validate its structure against the XSD and run the converter to check whether it can produce Wiki JSON.

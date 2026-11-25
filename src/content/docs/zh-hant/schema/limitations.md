@@ -1,6 +1,8 @@
 ---
 title: Schema 的驗證範圍
 description: 瞭解 XSD 1.0 的結構驗證、轉換器補充驗證，以及兩者接受的 XML 寫法有何差異。
+order: 2
+pageType: reference
 ---
 
 XSD 檢查 XML 的元素、屬性和巢狀結構。轉成 Wiki JSON 時，`@eihrteam/xml` 也會檢查取決於章節模式、元素位置或欄位內容的規則。編輯完條目後，可以先用 XSD 檢查結構，再執行轉換器確認條目能否轉換。

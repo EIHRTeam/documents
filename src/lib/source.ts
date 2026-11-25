@@ -11,6 +11,9 @@ const docs = defineDocs({
   docs: {
     postprocess: { includeProcessedMarkdown: { headingIds: false } },
     schema: pageSchema.extend({
+      order: z.number().optional(),
+      pageType: z.enum(["element", "api", "error", "guide", "glossary", "reference"]).optional(),
+      elements: z.array(z.string()).optional(),
       hero: z
         .object({
           title: z.string().optional(),
