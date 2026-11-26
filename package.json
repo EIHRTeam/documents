@@ -9,6 +9,7 @@
     "build:spa": "pnpm check:schema && node scripts/build.mjs spa",
     "build:ssr": "pnpm check:schema && node scripts/build.mjs ssr",
     "build:worker": "pnpm check:schema && DOCS_BUILD_TARGET=worker opennextjs-cloudflare build",
+    "preview": "python3 -m http.server 3000 --bind 127.0.0.1 --directory dist",
     "check:schema": "node scripts/check-schema.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "deploy:worker": "opennextjs-cloudflare deploy",

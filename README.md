@@ -21,8 +21,10 @@ Production builds run `pnpm check:schema` to validate the XML fixtures and Schem
 
 ```sh
 pnpm build:spa
-python3 -m http.server 3000 --directory dist
+pnpm preview
 ```
+
+The preview command requires Python 3 and serves `dist/` at <http://127.0.0.1:3000/>.
 
 `pnpm build` also produces the static site. Publish the whole `dist/` directory, including `_next/` and the route data files next to each page. The host must serve `index.html` for directory URLs and return `404.html` with HTTP status 404 for missing paths.
 
