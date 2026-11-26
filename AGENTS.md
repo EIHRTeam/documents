@@ -10,7 +10,7 @@ Localized docs live under `src/content/docs/{en,zh-cn,zh-hant}/`. Keep translati
 
 ## Development commands
 
-Run these commands from the repository root. CI uses Node.js 24 and pnpm 12.11.2.
+Run these commands from the repository root. CI uses Node.js 26.13.1 LTS and pnpm 12.11.2.
 
 - `pnpm install --frozen-lockfile` installs the locked dependencies.
 - `pnpm dev` starts the site at `http://localhost:3000/`.
