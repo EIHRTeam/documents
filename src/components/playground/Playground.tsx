@@ -13,12 +13,8 @@ import { playgroundLabels, type PlaygroundLabels } from "@/config/messages";
 import { defaultLocale, isLocale, locales, type Locale } from "@/config/site";
 
 import { CodeInput } from "./code-input";
-import {
-  targetFormat,
-  type ConversionRequest,
-  type ConversionResponse,
-  type PlaygroundResult,
-} from "./conversion";
+import { targetFormat, type ConversionResponse, type PlaygroundResult } from "./conversion";
+import { requestConversion } from "./conversion-client";
 import { playgroundExamples } from "./examples";
 import styles from "./playground.module.css";
 
@@ -123,7 +119,7 @@ function Converter({
   const [drafts, setDrafts] = useState<Partial<Record<XmlWikiFormat, string>>>({});
   const [resetVersion, setResetVersion] = useState(0);
   const [state, setState] = useState<ConversionState>();
-  const worker = useRef<Worker>(null);
+  const cancelConversion = useRef<() => void>(null);
   const example = initialInputs[from] ?? "";
   const input = drafts[from] ?? example;
   const to = targetFormat(from);
@@ -133,15 +129,15 @@ function Converter({
 
   useEffect(
     () => () => {
-      worker.current?.terminate();
-      worker.current = null;
+      cancelConversion.current?.();
+      cancelConversion.current = null;
     },
     [],
   );
 
   function clearResult() {
-    worker.current?.terminate();
-    worker.current = null;
+    cancelConversion.current?.();
+    cancelConversion.current = null;
     setState(undefined);
   }
 
@@ -162,29 +158,18 @@ function Converter({
   }
 
   function runConversion() {
-    if (worker.current || !input.trim()) return;
+    if (cancelConversion.current || !input.trim()) return;
     setState({ pending: true });
 
-    function finish(job: Worker, response: ConversionResponse) {
-      if (worker.current !== job) return;
-      job.terminate();
-      worker.current = null;
-      setState(response);
+    function finish(response: ConversionResponse | null) {
+      cancelConversion.current = null;
+      setState(response ?? { ok: false, error: labels.workerFailed });
     }
 
     try {
-      const job = new Worker(new URL("./conversion.worker.ts", import.meta.url), {
-        type: "module",
-      });
-      worker.current = job;
-      job.onmessage = ({ data }: MessageEvent<ConversionResponse>) => finish(job, data);
-      job.onerror = job.onmessageerror = () =>
-        finish(job, { ok: false, error: labels.workerFailed });
-      job.postMessage({ from, source: input } satisfies ConversionRequest);
+      cancelConversion.current = requestConversion({ from, source: input }, finish);
     } catch {
-      worker.current?.terminate();
-      worker.current = null;
-      setState({ ok: false, error: labels.workerFailed });
+      finish(null);
     }
   }
 

@@ -1,6 +1,12 @@
 import { convert } from "@eihrteam/xml";
 
-import { targetFormat, type ConversionRequest, type ConversionResponse } from "./conversion";
+import {
+  targetFormat,
+  type ConversionRequest,
+  type ConversionResponse,
+  type ConversionWorkerRequest,
+  type ConversionWorkerResponse,
+} from "./conversion";
 
 async function convertInput({ from, source }: ConversionRequest): Promise<ConversionResponse> {
   try {
@@ -15,6 +21,8 @@ async function convertInput({ from, source }: ConversionRequest): Promise<Conver
   }
 }
 
-self.addEventListener("message", ({ data }: MessageEvent<ConversionRequest>) => {
-  void convertInput(data).then((response) => self.postMessage(response));
+self.addEventListener("message", ({ data }: MessageEvent<ConversionWorkerRequest>) => {
+  void convertInput(data).then((response) => {
+    self.postMessage({ id: data.id, response } satisfies ConversionWorkerResponse);
+  });
 });
