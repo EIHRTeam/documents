@@ -16,6 +16,8 @@ export function CodeInput({ resetVersion, ...props }: InputProps & { resetVersio
   const [nativeFocused, setNativeFocused] = useState(false);
 
   useEffect(() => {
+    // Keep Monaco's browser-only dependencies out of the server bundle.
+    if (typeof window === "undefined") return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     let active = true;

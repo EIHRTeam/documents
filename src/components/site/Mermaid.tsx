@@ -8,31 +8,36 @@ let renderer: Promise<(typeof import("mermaid"))["default"]> | undefined;
 let nextDiagramId = 0;
 
 function loadMermaid() {
-  // Load the side effect that adds transition() to D3 selections used by Mermaid's tooltips.
-  return (renderer ??= Promise.all([import("d3-transition"), import("mermaid")])
-    .then(([, { default: mermaid }]) => {
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: "dark",
-        look: "classic",
-        themeVariables: {
-          nodeBorder: strokeColor,
-          clusterBorder: strokeColor,
-          lineColor: strokeColor,
-          arrowheadColor: strokeColor,
-          useGradient: false,
-          dropShadow: "none",
-        },
-        fontFamily: "inherit",
-        securityLevel: "strict",
-        suppressErrorRendering: true,
-      });
-      return mermaid;
-    })
-    .catch((error) => {
-      renderer = undefined;
-      throw error;
-    }));
+  // Keep Mermaid and its layout engines out of the server bundle.
+  if (typeof window !== "undefined") {
+    // Load the side effect that adds transition() to D3 selections used by Mermaid's tooltips.
+    return (renderer ??= Promise.all([import("d3-transition"), import("mermaid")])
+      .then(([, { default: mermaid }]) => {
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: "dark",
+          look: "classic",
+          themeVariables: {
+            nodeBorder: strokeColor,
+            clusterBorder: strokeColor,
+            lineColor: strokeColor,
+            arrowheadColor: strokeColor,
+            useGradient: false,
+            dropShadow: "none",
+          },
+          fontFamily: "inherit",
+          securityLevel: "strict",
+          suppressErrorRendering: true,
+        });
+        return mermaid;
+      })
+      .catch((error) => {
+        renderer = undefined;
+        throw error;
+      }));
+  }
+
+  throw new Error("Mermaid rendering requires a browser.");
 }
 
 export function Mermaid({ chart }: { chart: string }) {
