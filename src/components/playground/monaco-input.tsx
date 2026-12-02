@@ -36,6 +36,7 @@ export function MonacoInput({
   useEffect(() => {
     if (!host.current) return;
 
+    const fontFamily = getComputedStyle(host.current).getPropertyValue("--site-mono").trim();
     let textModel: editor.ITextModel | undefined;
     let instance: editor.IStandaloneCodeEditor;
     try {
@@ -44,6 +45,7 @@ export function MonacoInput({
         model: textModel,
         ariaLabel: label,
         theme: "vs-dark",
+        fontFamily,
         automaticLayout: true,
         tabFocusMode: true,
         minimap: { enabled: false },
@@ -57,6 +59,12 @@ export function MonacoInput({
       textModel?.dispose();
       fail();
       return;
+    }
+
+    // Monaco can measure the fallback font before the webfont loads.
+    const font = `14px ${fontFamily}`;
+    if (!document.fonts.check(font)) {
+      void document.fonts.load(font).then(editor.remeasureFonts, () => {});
     }
 
     // Monaco owns edits until the input is reset or the conversion direction changes.
