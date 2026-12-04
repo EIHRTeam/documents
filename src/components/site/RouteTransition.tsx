@@ -7,7 +7,7 @@ import {
   cancelSectionScroll,
   focusCurrentSection,
   initSectionNavigation,
-} from "@/lib/section-navigation";
+} from "../../lib/section-navigation";
 
 export function RouteTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();

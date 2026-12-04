@@ -1,8 +1,11 @@
-import en from "@/content/i18n/en.json";
-import zhCN from "@/content/i18n/zh-CN.json";
-import zhTW from "@/content/i18n/zh-TW.json";
+import en from "../content/i18n/en.json";
+import zhCN from "../content/i18n/zh-CN.json";
+import zhTW from "../content/i18n/zh-TW.json";
 
-import type { Locale } from "./site";
+import type { DocsLocale } from "../runtime/locale";
+import type { Config } from "../runtime/types";
+
+type Locale = "en" | "zh-cn" | "zh-hant";
 
 const search = { en, "zh-cn": zhCN, "zh-hant": zhTW };
 
@@ -32,17 +35,6 @@ export const labels = {
       chatgpt: "Open in ChatGPT",
       claude: "Open in Claude",
     },
-    guides: "Guides",
-    elements: "XML Elements",
-    package: "npm Package",
-    lsp: "Language Server (LSP)",
-    errors: "Error Reference",
-    mapping: "Field Mapping",
-    schema: "Schema",
-    glossary: "Glossary",
-    changelog: "Changelog",
-    literature: "External Literature",
-    about: "About",
   },
   "zh-cn": {
     nav: "主要",
@@ -69,17 +61,6 @@ export const labels = {
       chatgpt: "在 ChatGPT 中打开",
       claude: "在 Claude 中打开",
     },
-    guides: "指南",
-    elements: "XML 元素",
-    package: "npm 包",
-    lsp: "语言服务（LSP）",
-    errors: "报错信息",
-    mapping: "字段对照",
-    schema: "Schema",
-    glossary: "术语表",
-    changelog: "更新日志",
-    literature: "外部文献",
-    about: "关于",
   },
   "zh-hant": {
     nav: "主要",
@@ -106,17 +87,6 @@ export const labels = {
       chatgpt: "在 ChatGPT 中開啟",
       claude: "在 Claude 中開啟",
     },
-    guides: "指南",
-    elements: "XML 元素",
-    package: "npm 套件",
-    lsp: "語言服務（LSP）",
-    errors: "錯誤訊息",
-    mapping: "欄位對照",
-    schema: "Schema",
-    glossary: "術語表",
-    changelog: "更新日誌",
-    literature: "外部文獻",
-    about: "關於",
   },
 } as const;
 
@@ -177,7 +147,7 @@ export const playgroundLabels = {
   },
 } as const satisfies Record<Locale, object>;
 
-export type PlaygroundLabels = (typeof playgroundLabels)[Locale];
+export type PlaygroundLabels = { [K in keyof (typeof playgroundLabels)["en"]]: string };
 
 export function searchLabels(locale: Locale) {
   const strings = search[locale];
@@ -196,4 +166,54 @@ export function searchLabels(locale: Locale) {
 
 export function paginationLabel(locale: Locale) {
   return search[locale]["navigation.pagination"];
+}
+
+export type InterfaceLabels = {
+  [K in keyof typeof labels.en]: (typeof labels.en)[K] extends object
+    ? { [P in keyof (typeof labels.en)[K]]: string }
+    : string;
+};
+
+export function builtinLocale(locale: string, defaultLocale: string): Locale {
+  if (Object.hasOwn(labels, locale)) return locale as Locale;
+  if (Object.hasOwn(labels, defaultLocale)) return defaultLocale as Locale;
+  return "en";
+}
+
+export function getInterfaceLabels(config: Config, locale: string): InterfaceLabels {
+  const builtin = labels[builtinLocale(locale, config.i18n.defaultLocale)];
+  const messages = config.i18n.locales[locale]?.messages ?? {};
+  return {
+    ...Object.fromEntries(
+      Object.entries(builtin).map(([key, value]) => [
+        key,
+        typeof value === "string" && typeof messages[key] === "string" ? messages[key] : value,
+      ]),
+    ),
+    pageActions: {
+      ...builtin.pageActions,
+      ...(typeof messages.pageActions === "object" ? messages.pageActions : {}),
+    },
+  } as InterfaceLabels;
+}
+
+export function getSearchLabels(config: Config, locale: string) {
+  const builtin = searchLabels(builtinLocale(locale, config.i18n.defaultLocale));
+  const strings = getInterfaceLabels(config, locale);
+  const messages = config.i18n.locales[locale]?.messages?.searchResults;
+  return {
+    ...builtin,
+    ...(typeof messages === "object" ? messages : {}),
+    search: strings.search,
+    cancel: strings.cancel,
+    ctrl: strings.ctrl,
+  };
+}
+
+export function getPlaygroundLabels(context: DocsLocale): {
+  [K in keyof PlaygroundLabels]: string;
+} {
+  const builtin = playgroundLabels[builtinLocale(context.locale, context.defaultLocale)];
+  const messages = context.messages.playground;
+  return { ...builtin, ...(typeof messages === "object" ? messages : {}) };
 }

@@ -3,30 +3,31 @@ import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentPropsWithoutRef } from "react";
 
-import { labels } from "@/config/messages";
-import { docsHref, locales, type Locale } from "@/config/site";
-import { canonicalDocsPath, contentLocale, source } from "@/lib/source";
+import { getInterfaceLabels } from "../../config/messages";
+import { assetHref, pageHref } from "../../routing/paths.mjs";
+import type { Document, PageRoute, Site } from "../../runtime/types";
 
-import { TryIt } from "@/components/playground/Playground";
+import { Playground, TryIt } from "./LazyPlayground";
 
 import { Callout } from "./Callout";
 import { CodeBlock } from "./CodeBlock";
 import { Mermaid } from "./Mermaid";
 
-type Doc = NonNullable<ReturnType<typeof source.getPage>>;
-
 export function DocBody({
+  site,
   page,
-  locale,
+  route,
   duplicateTitleId,
 }: {
-  page: Doc;
-  locale: Locale;
+  site: Site;
+  page: Document;
+  route: PageRoute;
   duplicateTitleId?: string;
 }) {
-  const strings = labels[locale];
-  const language = contentLocale(page.data.info.path);
-  const Body = page.data.body;
+  const { config } = site;
+  const { locale, contentLocale } = route;
+  const strings = getInterfaceLabels(config, locale);
+  const Body = page.body;
   const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
     function Heading({ id, children, ...props }: ComponentPropsWithoutRef<typeof Tag>) {
       // Keep deep links to the original title working after removing its duplicate heading.
@@ -48,22 +49,31 @@ export function DocBody({
     };
 
   const components: MDXComponents = {
+    ...site.components,
     Callout,
-    Mermaid,
-    TryIt,
+    ...(config.features.mermaid && { Mermaid }),
+    ...(config.features.playground && { Playground, TryIt }),
     a({ href, id, ...props }) {
       if (!href || href.startsWith("#")) return <a href={href} id={id} {...props} />;
-      const resolved = source.resolveHref(href, page);
-      const current = docsHref(locale, page.slugs);
-      const relative = new URL(resolved, `https://docs.invalid${current}`);
-      const canonical =
-        relative.origin === "https://docs.invalid"
-          ? canonicalDocsPath(relative.pathname)
-          : undefined;
-      if (!canonical) return <a href={resolved} id={id} {...props} />;
-      if (canonical === current && !relative.search && relative.hash)
-        return <a href={relative.hash} id={id} {...props} />;
-      return <Link href={canonical + relative.search + relative.hash} id={id} {...props} />;
+      const result = site.relativeLink(href, route);
+      if (result?.kind !== "page") {
+        return (
+          <a
+            href={result?.kind === "asset" ? result.href : assetHref(config, href)}
+            id={id}
+            {...props}
+          />
+        );
+      }
+      const current = pageHref(config, locale, route.path);
+      if (result.hash && result.href === current + result.hash) {
+        return <a href={result.hash} id={id} {...props} />;
+      }
+      return <Link href={result.href} id={id} {...props} />;
+    },
+    img({ src, ...props }) {
+      const result = typeof src === "string" ? site.relativeLink(src, route) : undefined;
+      return <img src={result?.kind === "asset" ? result.href : src} {...props} />;
     },
     h1: heading("h1"),
     h2: heading("h2"),
@@ -75,7 +85,7 @@ export function DocBody({
   };
 
   return (
-    <div className="doc-prose" lang={locales[language].lang}>
+    <div className="doc-prose" lang={config.i18n.locales[contentLocale].lang}>
       <Body components={components} />
     </div>
   );

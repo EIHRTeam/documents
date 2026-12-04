@@ -34,3 +34,6 @@ pnpm-debug.log*
 *.swp
 *.un~
 *~
+# Generated documentation applications
+.documents/
+*.tgz

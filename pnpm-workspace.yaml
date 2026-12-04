@@ -1,3 +1,6 @@
+packages:
+  - examples/skland-xml
+
 allowBuilds:
   esbuild: true
   workerd: true

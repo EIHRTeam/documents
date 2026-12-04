@@ -6,9 +6,9 @@ import type { TOCItemType } from "fumadocs-core/toc";
 import { ChevronDownIcon, TextIcon } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "../ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../ui/collapsible";
+import { cn } from "../../lib/utils";
 
 interface TocProps {
   items: TOCItemType[];

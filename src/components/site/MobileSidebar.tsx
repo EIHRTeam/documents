@@ -3,7 +3,7 @@
 import { MenuIcon, XIcon } from "lucide-react";
 import { type MouseEvent, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../ui/button";
 
 const sidebarId = "docs-sidebar";
 

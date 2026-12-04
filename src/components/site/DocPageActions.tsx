@@ -3,42 +3,47 @@
 import { ArrowUpRightIcon, ChevronDownIcon, DownloadIcon } from "lucide-react";
 import { useState } from "react";
 
-import chatgptLogo from "@/assets/chatgpt.svg";
-import claudeLogo from "@/assets/claude.svg";
-import markdownLogo from "@/assets/markdown.svg";
-import { Button, buttonVariants } from "@/components/ui/button";
+import chatgptLogo from "../../assets/chatgpt.svg";
+import claudeLogo from "../../assets/claude.svg";
+import markdownLogo from "../../assets/markdown.svg";
+import { Button, buttonVariants } from "../ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLinkItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import type { labels } from "@/config/messages";
-import type { Locale } from "@/config/site";
+} from "../ui/dropdown-menu";
+import type { InterfaceLabels } from "../../config/messages";
 
 export function DocPageActions({
   markdownHref,
   filename,
   strings,
+  ai,
 }: {
   markdownHref: string;
   filename: string;
-  strings: (typeof labels)[Locale]["pageActions"];
+  strings: InterfaceLabels["pageActions"];
+  ai: boolean;
 }) {
   const [origin, setOrigin] = useState("");
   const prompt = `Read ${origin}${markdownHref} and answer questions about the content.`;
   const links = [
     { label: strings.markdown, href: markdownHref, logo: markdownLogo },
-    {
-      label: strings.chatgpt,
-      href: `https://chatgpt.com/?${new URLSearchParams({ prompt, hints: "search" })}`,
-      logo: chatgptLogo,
-    },
-    {
-      label: strings.claude,
-      href: `https://claude.ai/new?${new URLSearchParams({ q: prompt })}`,
-      logo: claudeLogo,
-    },
+    ...(ai
+      ? [
+          {
+            label: strings.chatgpt,
+            href: `https://chatgpt.com/?${new URLSearchParams({ prompt, hints: "search" })}`,
+            logo: chatgptLogo,
+          },
+          {
+            label: strings.claude,
+            href: `https://claude.ai/new?${new URLSearchParams({ q: prompt })}`,
+            logo: claudeLogo,
+          },
+        ]
+      : []),
   ];
 
   return (

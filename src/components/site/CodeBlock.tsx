@@ -3,7 +3,7 @@
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../ui/button";
 
 export function CodeBlock({
   copyLabel,
