@@ -1,0 +1,82 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version already recorded in package.json
+        required: true
+        type: string
+      dist-tag:
+        description: npm distribution channel
+        required: true
+        default: latest
+        type: choice
+        options: [latest, next, beta]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.13.1"
+          cache: pnpm
+          registry-url: https://registry.npmjs.org/
+
+      - name: Verify release request
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+          DIST_TAG: ${{ inputs.dist-tag }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict"
+          import { readFileSync } from "node:fs"
+
+          const pkg = JSON.parse(readFileSync("package.json", "utf8"))
+          assert.equal(pkg.name, "@eihrteam/documents")
+          assert.equal(pkg.version, process.env.REQUESTED_VERSION?.replace(/^v/, ""))
+          assert(!pkg.version.includes("-") || process.env.DIST_TAG !== "latest", "Choose next or beta for a prerelease")
+          JS
+
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm check:schema
+      - run: pnpm check:docs
+
+      - name: Pack and test release tarball
+        id: release
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          tarball="dist/release/eihrteam-documents-${version}.tgz"
+          pnpm pack --pack-destination dist/release
+          pnpm check:package "$tarball"
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to npm using GitHub OIDC
+        env:
+          TARBALL: ${{ steps.release.outputs.tarball }}
+          DIST_TAG: ${{ inputs.dist-tag }}
+        run: npm publish "$TARBALL" --access public --provenance --tag "$DIST_TAG"
