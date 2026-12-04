@@ -1,19 +1,19 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 
-import { SidebarGroup } from "@/components/navigation/SidebarGroup";
-import { buttonVariants } from "@/components/ui/button";
-import { Pagination, PaginationContent, PaginationItem } from "@/components/ui/pagination";
-import { Separator } from "@/components/ui/separator";
-import { labels, paginationLabel } from "@/config/messages";
-import type { Locale } from "@/config/site";
-import type { getDocsNavigation } from "@/lib/docs-navigation";
-import { cn } from "@/lib/utils";
+import { SidebarGroup } from "../navigation/SidebarGroup";
+import { buttonVariants } from "../ui/button";
+import { Pagination, PaginationContent, PaginationItem } from "../ui/pagination";
+import { Separator } from "../ui/separator";
+import { builtinLocale, getInterfaceLabels, paginationLabel } from "../../config/messages";
+import type { Site } from "../../runtime/types";
+import type { getNavigation, NavItem } from "../../navigation/sidebar";
+import { cn } from "../../lib/utils";
 
 import { MobileSidebar } from "./MobileSidebar";
 import { SocialLinks } from "./SiteFrame";
 
-type Navigation = ReturnType<typeof getDocsNavigation>;
+type Navigation = ReturnType<typeof getNavigation>;
 
 function SidebarLink({ href, label, current }: { href: string; label: string; current: string }) {
   return (
@@ -31,50 +31,87 @@ function SidebarLink({ href, label, current }: { href: string; label: string; cu
   );
 }
 
+function SidebarItems({
+  items,
+  current,
+  storageKey,
+}: {
+  items: NavItem[];
+  current: string;
+  storageKey: string;
+}) {
+  return items.map((item, index) => {
+    const key = `${storageKey}/${index}`;
+    switch (item.type) {
+      case "link":
+        return (
+          <li key={key}>
+            <SidebarLink {...item} current={current} />
+          </li>
+        );
+      case "external":
+        return (
+          <li key={key}>
+            <a href={item.href} className={buttonVariants({ variant: "sidebar" })}>
+              {item.label}
+            </a>
+          </li>
+        );
+      case "label":
+        return (
+          <li key={key} className="px-3 pt-2 text-xs font-semibold text-muted-foreground">
+            {item.label}
+          </li>
+        );
+      case "separator":
+        return (
+          <li key={key}>
+            <Separator />
+          </li>
+        );
+      case "group":
+        return (
+          <li key={key}>
+            <SidebarGroup label={item.label} initialOpen={!item.collapsed} storageKey={key}>
+              <ul className="m-0 ms-4 flex list-none flex-col gap-1 border-s border-sidebar-border ps-2">
+                <SidebarItems items={item.items} current={current} storageKey={key} />
+              </ul>
+            </SidebarGroup>
+          </li>
+        );
+    }
+  });
+}
+
 export function DocsSidebar({
   locale,
+  site,
   current,
-  groups,
-  about,
-}: Pick<Navigation, "current" | "groups" | "about"> & { locale: Locale }) {
+  items,
+}: Pick<Navigation, "current" | "items"> & { locale: string; site: Site }) {
+  const storageKey = `docs-sidebar:${site.config.site.basePath}/${locale}`;
   return (
-    <MobileSidebar label={labels[locale].nav}>
+    <MobileSidebar label={getInterfaceLabels(site.config, locale).nav}>
       <ul className="m-0 flex list-none flex-col gap-1 p-0">
-        {groups
-          .filter((group) => group.links.length > 0)
-          .map(({ id, label, links }) => (
-            <li key={id}>
-              <SidebarGroup label={label} initialOpen storageKey={`docs-sidebar:${locale}/${id}`}>
-                <ul className="m-0 ms-4 flex list-none flex-col gap-1 border-s border-sidebar-border ps-2">
-                  {links.map(({ href, label }) => (
-                    <li key={href}>
-                      <SidebarLink href={href} label={label} current={current} />
-                    </li>
-                  ))}
-                </ul>
-              </SidebarGroup>
-            </li>
-          ))}
-        {about && (
-          <li>
-            <SidebarLink {...about} current={current} />
-          </li>
-        )}
+        <SidebarItems items={items} current={current} storageKey={storageKey} />
       </ul>
-      <div className="mt-auto flex flex-col gap-2 pb-2 min-[50rem]:hidden">
-        <Separator />
-        <SocialLinks />
-      </div>
+      {!!site.config.social?.length && (
+        <div className="mt-auto flex flex-col gap-2 pb-2 min-[50rem]:hidden">
+          <Separator />
+          <SocialLinks site={site} locale={locale} />
+        </div>
+      )}
     </MobileSidebar>
   );
 }
 
 export function DocsPagination({
   locale,
+  site,
   previous,
   next,
-}: Pick<Navigation, "previous" | "next"> & { locale: Locale }) {
-  const strings = labels[locale];
+}: Pick<Navigation, "previous" | "next"> & { locale: string; site: Site }) {
+  const strings = getInterfaceLabels(site.config, locale);
   const links = [
     { rel: "prev", page: previous, text: strings.previous, Icon: ArrowLeftIcon },
     { rel: "next", page: next, text: strings.next, Icon: ArrowRightIcon },
@@ -83,7 +120,10 @@ export function DocsPagination({
   if (!previous && !next) return null;
 
   return (
-    <Pagination aria-label={paginationLabel(locale)} className="print:hidden">
+    <Pagination
+      aria-label={paginationLabel(builtinLocale(locale, site.config.i18n.defaultLocale))}
+      className="print:hidden"
+    >
       <PaginationContent className="m-0 grid w-full list-none gap-2 p-0 min-[35rem]:grid-cols-2">
         {links.map(
           ({ rel, page, text, Icon }) =>

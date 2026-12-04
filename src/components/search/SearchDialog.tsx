@@ -9,7 +9,7 @@ import { CornerDownRightIcon, FileTextIcon, SearchIcon, XIcon } from "lucide-rea
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../ui/button";
 import {
   Command,
   CommandDialog,
@@ -17,13 +17,13 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
-import { DialogClose, DialogTrigger } from "@/components/ui/dialog";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import type { Locale } from "@/config/site";
-import { scrollToSection } from "@/lib/section-navigation";
+} from "../ui/command";
+import { DialogClose, DialogTrigger } from "../ui/dialog";
+import { Kbd, KbdGroup } from "../ui/kbd";
 
-import { closeSidebar } from "@/components/site/MobileSidebar";
+import { scrollToSection } from "../../lib/section-navigation";
+
+import { closeSidebar } from "../site/MobileSidebar";
 
 interface SearchLabels {
   search: string;
@@ -106,7 +106,17 @@ function SearchResult({
   );
 }
 
-export function SearchDialog({ labels, locale }: { labels: SearchLabels; locale: Locale }) {
+export function SearchDialog({
+  labels,
+  locale,
+  indexUrl,
+  basePath,
+}: {
+  labels: SearchLabels;
+  locale: string;
+  indexUrl: string;
+  basePath: string;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isMac, setIsMac] = useState(false);
@@ -114,7 +124,7 @@ export function SearchDialog({ labels, locale }: { labels: SearchLabels; locale:
   const [limit, setLimit] = useState(pageSize);
   const input = useRef<HTMLInputElement>(null);
   const { data, error, onSearchChange } = useStaticSearch({
-    from: "/search-index.json",
+    from: indexUrl,
     locale,
     delayMs: 150,
   });
@@ -156,7 +166,7 @@ export function SearchDialog({ labels, locale }: { labels: SearchLabels; locale:
 
   function navigate(url: string) {
     setOpen(false);
-    if (!scrollToSection(url)) router.push(url);
+    if (!scrollToSection(basePath + url)) router.push(url);
   }
 
   return (

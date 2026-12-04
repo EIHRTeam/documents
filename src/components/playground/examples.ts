@@ -1,5 +1,3 @@
-import type { Locale } from "@/config/site";
-
 function example({
   name,
   beforeBold,
@@ -90,4 +88,4 @@ export const playgroundExamples = {
     afterBold: "文字。",
     blockId: "A4TWzB5siryE",
   }),
-} satisfies Record<Locale, ReturnType<typeof example>>;
+} satisfies Record<"en" | "zh-cn" | "zh-hant", ReturnType<typeof example>>;

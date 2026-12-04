@@ -2,15 +2,14 @@
 
 import type { XmlWikiFormat } from "@eihrteam/xml";
 import { CheckIcon, CopyIcon } from "lucide-react";
-import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { playgroundLabels, type PlaygroundLabels } from "@/config/messages";
-import { defaultLocale, isLocale, locales, type Locale } from "@/config/site";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Separator } from "../ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { builtinLocale, getPlaygroundLabels, type PlaygroundLabels } from "../../config/messages";
+import { useDocsLocale } from "../../runtime/locale";
 
 import { CodeInput } from "./code-input";
 import { targetFormat, type ConversionResponse, type PlaygroundResult } from "./conversion";
@@ -21,11 +20,6 @@ import styles from "./playground.module.css";
 const formats = ["xml", "wiki-json"] as const;
 const formatLabels = { xml: "XML", "wiki-json": "Wiki JSON" } as const;
 type ConversionState = { pending: true } | ConversionResponse;
-
-function usePlaygroundLocale() {
-  const { locale } = useParams<{ locale?: string }>();
-  return locale && isLocale(locale) ? locale : defaultLocale;
-}
 
 function CopyResult({ text, labels }: { text: string; labels: PlaygroundLabels }) {
   const [feedback, setFeedback] = useState<{ copied: boolean }>();
@@ -103,18 +97,16 @@ function Output({
 
 function Converter({
   title,
-  locale,
   initialFrom,
   initialInputs,
   switchable = false,
 }: {
   title?: string;
-  locale: Locale;
   initialFrom: XmlWikiFormat;
   initialInputs: Partial<Record<XmlWikiFormat, string>>;
   switchable?: boolean;
 }) {
-  const labels = playgroundLabels[locale];
+  const labels = getPlaygroundLabels(useDocsLocale());
   const [from, setFrom] = useState(initialFrom);
   const [drafts, setDrafts] = useState<Partial<Record<XmlWikiFormat, string>>>({});
   const [resetVersion, setResetVersion] = useState(0);
@@ -250,15 +242,14 @@ function Converter({
 }
 
 export function Playground({ title }: { title?: string }) {
-  const locale = usePlaygroundLocale();
+  const context = useDocsLocale();
 
   return (
-    <section aria-label={title || playgroundLabels[locale].playground} lang={locales[locale].lang}>
+    <section aria-label={title || getPlaygroundLabels(context).playground} lang={context.lang}>
       <Converter
         title={title}
-        locale={locale}
         initialFrom="xml"
-        initialInputs={playgroundExamples[locale]}
+        initialInputs={playgroundExamples[builtinLocale(context.locale, context.defaultLocale)]}
         switchable
       />
     </section>
@@ -274,22 +265,21 @@ export function TryIt({
   initialInput: string;
   from?: XmlWikiFormat;
 }) {
-  const locale = usePlaygroundLocale();
+  const context = useDocsLocale();
   const [opened, setOpened] = useState(false);
 
   return (
     <details
-      lang={locales[locale].lang}
+      lang={context.lang}
       onToggle={(event) => {
         if (event.currentTarget.open) setOpened(true);
       }}
     >
-      <summary>{playgroundLabels[locale].tryIt}</summary>
+      <summary>{getPlaygroundLabels(context).tryIt}</summary>
       {opened && (
         <Converter
           key={from}
           title={title}
-          locale={locale}
           initialFrom={from}
           initialInputs={{ [from]: initialInput }}
         />
