@@ -59,12 +59,9 @@ jobs:
           JS
 
       - run: pnpm install --frozen-lockfile
-      - run: sudo apt-get update && sudo apt-get install -y libxml2-utils
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
-      - run: pnpm check:schema
-      - run: pnpm check:docs
 
       - name: Pack and test release tarball
         id: release

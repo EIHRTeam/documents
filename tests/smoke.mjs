@@ -186,7 +186,7 @@ try {
   await write(
     consumer,
     "package.json",
-    '{"name":"documents-smoke","version":"0.0.0","private":true,"packageManager":"pnpm@12.23.0"}',
+    '{"name":"documents-smoke","version":"0.0.0","private":true,"packageManager":"pnpm@12.26.0"}',
   );
   run(
     "pnpm",

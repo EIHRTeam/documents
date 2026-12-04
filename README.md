@@ -1,14 +1,14 @@
 # EIHRTeam Documents
 
-`@eihrteam/documents` builds documentation sites from JSON configuration, Markdown, and MDX. It provides a shared design system, localized navigation and search, Markdown exports, and an XML Playground. Build the same site for static hosting, Node.js, or Cloudflare Workers.
+`@eihrteam/documents` is EIHRTeam's internal framework for building documentation sites from JSON configuration, Markdown, and MDX. It provides a shared design system, localized navigation and search, Markdown exports, and an XML Playground. Build the same site for static hosting, Node.js, or Cloudflare Workers.
 
-Use Node.js 26.13 or later and pnpm 12. The commands below use a local npm package archive.
+Use Node.js 26.13 or later and pnpm 12.
 
 Built on Next.js, React, TypeScript, and Fumadocs.
 
 ## Start a site
 
-Install the archive into a pnpm project, then initialize its `docs/` directory.
+Install the framework into a pnpm project and initialize its `docs/` directory.
 
 ```sh
 pnpm add -D --allow-build=esbuild,workerd @eihrteam/documents@latest
@@ -55,7 +55,7 @@ Copy site assets into `public/` and reference them with site-relative paths such
 
 The default locale is `zh-cn`. For a multilingual site, put content under `content/<locale>/`, list locales in `i18n.locales`, and keep translations at matching paths. Each locale can specify a display label, an HTML language tag, an ordered `fallback` list, and `messages` overrides. The URL strategy `always` prefixes every locale. `except-default` leaves the default language unprefixed. `never` is for a single language.
 
-Automatic sidebars use the document directory, then order pages by front matter `order` and path. Manual sidebars render the configured items in order. Hybrid sidebars append unlisted pages from their configured directory. For a document, the sidebar with the longest matching path prefix takes precedence. [Configuration schema](schemas/docs.schema.json) · [Multilingual site example](examples/skland-xml/docs.config.json)
+Automatic sidebars use the document directory, then order pages by front matter `order` and path. Manual sidebars render the configured items in order. Hybrid sidebars append unlisted pages from their configured directory. For a document, the sidebar with the longest matching path prefix takes precedence. [Configuration schema](schemas/docs.schema.json)
 
 ## Use React components in MDX
 
@@ -101,30 +101,21 @@ Set `build.target` to `static`, `node`, or `cloudflare`. The `--target` option o
 
 ## Develop the framework
 
-The [SKLAND XML example](examples/skland-xml/) serves the production documentation and exercises the full framework. The repository scripts start that example by default.
-
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev
 pnpm typecheck
 pnpm lint
 pnpm format:check
-pnpm check:docs
-pnpm check:schema
 pnpm check:package
 ```
 
-The XML Schema check uses `xmllint`. macOS provides it at `/usr/bin/xmllint`. On Debian or Ubuntu, install `libxml2-utils`.
-
-Run `pnpm build:spa`, `pnpm build:ssr`, or `pnpm build:worker` to build the example. Its outputs are under `examples/skland-xml/dist/`. The [deployment workflow](.github/workflows/deploy-worker.yml) publishes pushes to `main` to the existing `skland-xml-docs` Worker.
-
-Run `pnpm pack --pack-destination dist/release` to create a local package archive.
+`pnpm check:package` installs the packed framework in a temporary consumer project and verifies the CLI and all three build targets. To develop against a local package archive, run `pnpm pack --pack-destination dist/release` and install the resulting tarball in a separate documentation project.
 
 ## License
 
 Copyright © 2026 Endfield Industries Human Resource Team.
 
-The framework code is licensed under the [Apache License, Version 2.0](LICENSE). The SKLAND XML documentation is licensed under [Creative Commons Attribution-ShareAlike 3.0 China Mainland](https://creativecommons.org/licenses/by-sa/3.0/cn/). The `@eihrteam/xml` library is [MIT-licensed](https://github.com/EIHRTeam/xml/blob/main/LICENSE).
+The framework code is licensed under the [Apache License, Version 2.0](LICENSE). The `@eihrteam/xml` library is [MIT-licensed](https://github.com/EIHRTeam/xml/blob/main/LICENSE).
 
 The Endfield Industries Human Resource Team (EIHRTeam) is an independent, player-led non-commercial organisation. It has no financial ties to or corporate affiliation with Shanghai Hypergryph Network Technology Co., Ltd. or its affiliated entities (collectively, “Hypergryph”).
 
