@@ -458,7 +458,7 @@
       "properties": {
         "target": {
           "type": "string",
-          "enum": ["static", "node", "cloudflare"]
+          "enum": ["static", "node", "cloudflare", "vercel"]
         },
         "outDir": {
           "type": "string",

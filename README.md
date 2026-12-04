@@ -1,6 +1,6 @@
 # EIHRTeam Documents
 
-`@eihrteam/documents` is EIHRTeam's internal framework for building documentation sites from JSON configuration, Markdown, and MDX. It provides a shared design system, localized navigation and search, Markdown exports, and an XML Playground. Build the same site for static hosting, Node.js, or Cloudflare Workers.
+`@eihrteam/documents` is EIHRTeam's internal framework for building documentation sites from JSON configuration, Markdown, and MDX. It provides a shared design system, localized navigation and search, Markdown exports, and an XML Playground. Build the same site for static hosting, Node.js, Cloudflare Workers, or Vercel.
 
 Use Node.js 26.13 or later and pnpm 12.
 
@@ -91,13 +91,33 @@ pnpm exec docs preview --target static
 | `docs clean [root]`     | Clear generated apps and caches in `.documents/`.          |
 | `docs info`             | Show framework and toolchain versions.                     |
 
-Set `build.target` to `static`, `node`, or `cloudflare`. The `--target` option overrides it for `build` and `preview`. For `dev` and `preview`, use `--host` and `--port` to change the listening address.
+Set `build.target` to `static`, `node`, `cloudflare`, or `vercel`. The `--target` option overrides it for `build` and `preview`. For `dev` and `preview`, use `--host` and `--port` to change the listening address.
 
 ## Deploy a build
 
 - **Static.** Publish `docs/dist/static/` at the configured `site.basePath`. Configure the host to serve directory indexes when `routing.trailingSlash` is enabled, or resolve page URLs to `.html` files when disabled. Serve `404.html` with HTTP status 404 for missing paths.
 - **Node.js.** Deploy the whole `docs/dist/node/` directory. Start it with `HOSTNAME=0.0.0.0 PORT=3000 node docs/dist/node/server.cjs`.
 - **Cloudflare Workers.** Set `deployment.cloudflare.name` to your Worker name and build the `cloudflare` target. Preview it with `docs preview --target cloudflare`. Deploy `docs/dist/cloudflare/` with a compatible Wrangler version and the generated `wrangler.jsonc`. [Cloudflare deployment guide](https://opennext.js.org/cloudflare/howtos/dev-deploy)
+
+### Vercel
+
+Declare `next` directly in the consuming project's `package.json` at the version required by `@eihrteam/documents`. Import the project with the Next.js Framework Preset and the package directory as the project root.
+
+For a pnpm 12.26.0 project with a `docs/` directory, use this `vercel.json`:
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npx --yes pnpm@12.26.0 install --frozen-lockfile",
+  "buildCommand": "npx --yes pnpm@12.26.0 exec docs build docs --target vercel",
+  "outputDirectory": "docs/.documents/vercel/.next"
+}
+```
+
+The framework writes native Next.js output to `.documents/vercel/.next/` under the documentation root. Set Vercel's **Output Directory** to that path relative to the Vercel project root. For a project with `docs.config.json` at its root, use `.documents/vercel/.next` and omit the `docs` directory argument. The `build.outDir` setting applies to the static, Node.js, and Cloudflare Workers targets.
+
+Vercel packages the output into functions and static assets. Use `pnpm exec docs preview --target vercel` for a local production preview. [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
 
 ## Develop the framework
 
@@ -109,7 +129,7 @@ pnpm format:check
 pnpm check:package
 ```
 
-`pnpm check:package` installs the packed framework in a temporary consumer project and verifies the CLI and all three build targets. To develop against a local package archive, run `pnpm pack --pack-destination dist/release` and install the resulting tarball in a separate documentation project.
+`pnpm check:package` installs the packed framework in a temporary consumer project and verifies the CLI and all four build targets. To develop against a local package archive, run `pnpm pack --pack-destination dist/release` and install the resulting tarball in a separate documentation project.
 
 ## License
 

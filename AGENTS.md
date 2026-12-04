@@ -13,7 +13,7 @@ Edit interface labels in `src/config/messages.ts` and search messages in `src/co
 Run these commands from the repository root. CI uses Node.js 26.13.1 LTS and pnpm 12.26.0.
 
 - `pnpm install --frozen-lockfile` installs the locked dependencies.
-- `pnpm check:package` exercises the CLI and all three build targets in a temporary consumer project.
+- `pnpm check:package` exercises the CLI and all four build targets in a temporary consumer project.
 - `pnpm pack --pack-destination dist/release` creates an archive for testing in a separate documentation project.
 
 ## Code and content style

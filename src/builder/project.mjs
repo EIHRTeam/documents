@@ -126,6 +126,6 @@ export async function readProject(input, command, overrideTarget) {
     components,
     publicDir,
     componentEntry: existsSync(entry) ? entry : undefined,
-    output: path.join(outDir, target),
+    output: target === "vercel" ? path.join(app, ".next") : path.join(outDir, target),
   };
 }

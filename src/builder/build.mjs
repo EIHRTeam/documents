@@ -78,6 +78,8 @@ export async function build(project, manifest) {
       await rm(path.join(app, ".next", "cache"), { force: true, recursive: true });
     await generateApp(project, manifest);
     await runNode(nextBin, ["build"], app);
+    // Vercel packages the Next.js output at its original path.
+    if (target === "vercel") return;
     if (target === "cloudflare") {
       await runNode(
         await packageBin("@opennextjs/cloudflare", "opennextjs-cloudflare"),

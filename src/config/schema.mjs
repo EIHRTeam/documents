@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const targets = ["static", "node", "cloudflare"];
+export const targets = ["static", "node", "cloudflare", "vercel"];
 const nonempty = z.string().min(1);
 const record = (value) => z.record(nonempty, value);
 const object = (shape) => z.strictObject(shape);

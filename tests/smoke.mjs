@@ -92,6 +92,31 @@ async function response(origin, url, status = 200, init) {
   return result;
 }
 
+async function checkSsr(origin, target) {
+  const a = await response(origin, "/manual/intro");
+  const first = (await a.text()).match(/data-docs-render="([^"]+)"/)?.[1];
+  const second = (await (await response(origin, "/manual/intro")).text()).match(
+    /data-docs-render="([^"]+)"/,
+  )?.[1];
+  assert(first && second && first !== second, `${target} should render each request.`);
+  assert.match(a.headers.get("cache-control"), /no-store/);
+  assert.equal(
+    (await response(origin, "/manual/start", 308)).headers.get("location"),
+    "/manual/intro",
+  );
+  await response(origin, "/manual/later", 307);
+  await response(origin, "/manual/missing", 404);
+  const locale = await response(origin, "/manual", 307, {
+    headers: { "Accept-Language": "fr-FR" },
+  });
+  assert.match(locale.headers.get("location"), /\/manual\/fr$/);
+  assert.match(locale.headers.get("cache-control"), /no-store/i);
+  const selected = await response(origin, "/manual", 200, {
+    headers: { "Accept-Language": "fr-FR", Cookie: "documents_locale=en" },
+  });
+  assert.match(await selected.text(), /Framework fixture/);
+}
+
 async function buildTargets() {
   const tasks = ["static", "node", "cloudflare"].map(
     (target) =>
@@ -336,33 +361,24 @@ worker.onmessage = async () => {
     await withServer(
       ["preview", local, "--target", target],
       local,
-      async (origin) => {
-        const a = await response(origin, "/manual/intro");
-        const first = (await a.text()).match(/data-docs-render="([^"]+)"/)?.[1];
-        const second = (await (await response(origin, "/manual/intro")).text()).match(
-          /data-docs-render="([^"]+)"/,
-        )?.[1];
-        assert(first && second && first !== second, `${target} should render each request.`);
-        assert.match(a.headers.get("cache-control"), /no-store/);
-        assert.equal(
-          (await response(origin, "/manual/start", 308)).headers.get("location"),
-          "/manual/intro",
-        );
-        await response(origin, "/manual/later", 307);
-        await response(origin, "/manual/missing", 404);
-        const locale = await response(origin, "/manual", 307, {
-          headers: { "Accept-Language": "fr-FR" },
-        });
-        assert.match(locale.headers.get("location"), /\/manual\/fr$/);
-        assert.match(locale.headers.get("cache-control"), /no-store/i);
-        const selected = await response(origin, "/manual", 200, {
-          headers: { "Accept-Language": "fr-FR", Cookie: "documents_locale=en" },
-        });
-        assert.match(await selected.text(), /Framework fixture/);
-      },
+      (origin) => checkSsr(origin, target),
       "/manual/intro",
     );
   }
+
+  assert.match(
+    command(["preview", "--target", "vercel"], { fail: true }),
+    /Run docs build --target vercel first/,
+  );
+  await setConfig({ ...config, build: { target: "vercel" } });
+  command(["build"]);
+  const native = JSON.parse(
+    await readFile(path.join(docs, ".documents/vercel/.next/required-server-files.json"), "utf8"),
+  );
+  assert.equal(native.config.distDir, ".next");
+  assert.equal(native.config.output, undefined);
+  await withServer(["preview"], consumer, (origin) => checkSsr(origin, "vercel"), "/manual/intro");
+  await setConfig(config);
 
   command(["build", "--target", "static"]);
   await setConfig({ ...config, routing: { ...config.routing, rewrites: { "/intro": "/intro" } } });
@@ -390,7 +406,7 @@ worker.onmessage = async () => {
     await readFile(path.join(docs, "dist/static/intro.html"), "utf8"),
     /Updated component/,
   );
-  console.log("Packed consumer passed the CLI and three deployment smoke tests.");
+  console.log("Packed consumer passed the CLI and four deployment smoke tests.");
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

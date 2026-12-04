@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const projectCommands = ["init", "dev", "build", "preview", "check", "typecheck", "clean"];
 const help = `Usage: docs <${projectCommands.join("|")}|info> [root]
 
-  --target <static|node|cloudflare>  Override the build or preview target
+  --target <${targets.join("|")}>  Override the build or preview target
   --host <host>                     Dev or preview host (default: 127.0.0.1)
   --port <port>                     Dev or preview port (default: 3000)
   --help                            Show this help
@@ -133,7 +133,7 @@ export async function main(args) {
     values.target &&
     (!targets.includes(values.target) || !["build", "preview"].includes(command))
   ) {
-    throw new Error("--target is for build or preview and must be static, node, or cloudflare.");
+    throw new Error(`--target is for build or preview. Choose one of: ${targets.join(", ")}.`);
   }
   if ((values.host || values.port) && !["dev", "preview"].includes(command))
     throw new Error("--host and --port are for dev or preview.");

@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 
 import { within } from "./project.mjs";
-import { packageBin, runNode } from "./toolchain.mjs";
+import { nextBin, packageBin, runNode } from "./toolchain.mjs";
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -119,8 +119,9 @@ async function previewStatic(output, host, port) {
 
 export async function preview(project, host, port) {
   const { output, target } = project;
+  const artifact = target === "vercel" ? path.join(output, "BUILD_ID") : output;
   if (
-    !(await stat(output).catch((error) => {
+    !(await stat(artifact).catch((error) => {
       if (error.code !== "ENOENT") throw error;
     }))
   )
@@ -134,6 +135,14 @@ export async function preview(project, host, port) {
         [],
         output,
         { HOSTNAME: host, PORT: String(port) },
+        true,
+      );
+    case "vercel":
+      return runNode(
+        nextBin,
+        ["start", "--hostname", host, "--port", String(port)],
+        project.app,
+        undefined,
         true,
       );
     case "cloudflare":

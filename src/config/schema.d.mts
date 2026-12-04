@@ -33,7 +33,7 @@ type Features = Record<
   boolean
 >;
 type PrefixStrategy = "always" | "except-default" | "never";
-export const targets: readonly ["static", "node", "cloudflare"];
+export const targets: readonly ["static", "node", "cloudflare", "vercel"];
 type ConfigInput = {
   $schema?: string;
   site: {
