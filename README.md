@@ -4,12 +4,14 @@
 
 Use Node.js 26.13 or later and pnpm 12. The commands below use a local npm package archive.
 
+Built on Next.js, React, TypeScript, and Fumadocs.
+
 ## Start a site
 
 Install the archive into a pnpm project, then initialize its `docs/` directory.
 
 ```sh
-pnpm add -D --allow-build=esbuild,workerd /path/to/eihrteam-documents-0.0.1.tgz
+pnpm add -D --allow-build=esbuild,workerd @eihrteam/documents@latest
 pnpm exec docs init
 pnpm exec docs dev
 ```
@@ -124,4 +126,6 @@ Copyright © 2026 Endfield Industries Human Resource Team.
 
 The framework code is licensed under the [Apache License, Version 2.0](LICENSE). The SKLAND XML documentation is licensed under [Creative Commons Attribution-ShareAlike 3.0 China Mainland](https://creativecommons.org/licenses/by-sa/3.0/cn/). The `@eihrteam/xml` library is [MIT-licensed](https://github.com/EIHRTeam/xml/blob/main/LICENSE).
 
-The Endfield Industries Human Resource Team (EIHRTeam) is an organization formed by players. It has no financial ties or affiliation with Shanghai Hypergryph Network Technology Co., Ltd. or its associated entities (Hypergryph). Hypergryph does not endorse EIHRTeam, and EIHRTeam's actions do not represent Hypergryph's views.
+The Endfield Industries Human Resource Team (EIHRTeam) is an independent, player-led non-commercial organisation. It has no financial ties to or corporate affiliation with Shanghai Hypergryph Network Technology Co., Ltd. or its affiliated entities (collectively, “Hypergryph”).
+
+EIHRTeam is not endorsed by Hypergryph. Its activities, projects, and publications do not represent the views or positions of Hypergryph.
