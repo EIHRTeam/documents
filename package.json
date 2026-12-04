@@ -1,6 +1,6 @@
 {
   "name": "@eihrteam/documents",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "EIHRTeam internal documentation site framework",
   "license": "Apache-2.0",
   "repository": {
@@ -20,6 +20,7 @@
     "./package.json": "./package.json",
     "./schemas/docs.schema.json": "./schemas/docs.schema.json",
     "./internal/next-config": "./src/builder/next-config.mjs",
+    "./internal/navigation-progress": "./src/runtime/navigation-progress.ts",
     "./internal/cloudflare-config": "./src/builder/cloudflare-config.mjs",
     "./styles/tokens.css": "./src/styles/global.css",
     "./components/playground": "./src/components/playground/Playground.tsx",

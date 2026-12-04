@@ -32,6 +32,7 @@ export function createNextConfig({
           .join("/"),
       },
     },
+    instrumentationClientInject: ["@eihrteam/documents/internal/navigation-progress"],
     transpilePackages: ["@eihrteam/documents"],
     experimental: { globalNotFound: true },
     images: { unoptimized: true },

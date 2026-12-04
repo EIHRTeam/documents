@@ -1,13 +1,15 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, ViewTransition, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, ViewTransition, type ReactNode } from "react";
 
 import {
   cancelSectionScroll,
   focusCurrentSection,
   initSectionNavigation,
 } from "../../lib/section-navigation";
+
+import { RouteProgress } from "./RouteProgress";
 
 export function RouteTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -18,8 +20,13 @@ export function RouteTransition({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <ViewTransition name="nova-page">
-      <div className="nova-shell">{children}</div>
-    </ViewTransition>
+    <>
+      <Suspense>
+        <RouteProgress />
+      </Suspense>
+      <ViewTransition name="nova-page">
+        <div className="nova-shell">{children}</div>
+      </ViewTransition>
+    </>
   );
 }

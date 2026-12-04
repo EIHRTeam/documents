@@ -25,8 +25,78 @@
   min-height: 100dvh;
 }
 
+.route-progress-track {
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+  view-transition-name: nova-route-progress;
+}
+
+.route-progress {
+  height: 100%;
+  background: #fff;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.route-progress[data-state="loading"] {
+  opacity: 1;
+  transform: scaleX(0.9);
+  transition: transform 8s cubic-bezier(0.05, 0.8, 0.15, 1);
+}
+
+.route-progress[data-state="complete"] {
+  --route-progress-fill-duration: 180ms;
+  animation:
+    route-progress-fill var(--route-progress-fill-duration) ease-out both,
+    route-progress-fade 160ms ease-out calc(var(--route-progress-fill-duration) + 250ms) both;
+}
+
+@keyframes route-progress-fill {
+  from {
+    transform: var(--route-progress-start);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes route-progress-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .route-progress-track {
+    display: none;
+  }
+}
+
 ::view-transition {
   pointer-events: none;
+}
+
+/* Keep the live progress bar above the page snapshots. */
+::view-transition-group(nova-route-progress) {
+  z-index: 100;
+  animation: none;
+}
+
+::view-transition-old(nova-route-progress) {
+  display: none;
+}
+
+::view-transition-new(nova-route-progress) {
+  animation: none;
 }
 
 ::view-transition-group(nova-page),
